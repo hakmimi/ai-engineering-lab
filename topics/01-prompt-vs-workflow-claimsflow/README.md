@@ -154,26 +154,6 @@ I tuned those fixes on these same 30 claims, so the "fixed" rows are a best case
 - **Customers:** 21, each with their policies, caps and deductibles ([`data/customers.json`](data/customers.json)).
 - **Claims:** 30 main ([`data/claims.json`](data/claims.json)) and 30 hard ([`data/hard/`](data/hard/)), each with its documents, and an answer key per set.
 
-### The tools
-
-| Tool | What I used it for |
-|---|---|
-| **Python 3** | Everything |
-| **OpenAI API**, `gpt-6-luna` and `gpt-6.1-sol` | The model calls, through a small shared helper ([`shared/llm.py`](../../shared/llm.py)) that also counts tokens, time and cost |
-| **A thread pool** | The parallel level, the same way the cookbook's `parallel()` does it |
-| **pytest** | Offline tests; a shared fixture blocks every real API call during tests |
-| **Claude Code** | My pair programmer: design, plan, code and review |
-
-### The process, step by step
-
-1. `data.py` loads the policies, customers, claims and answer key (main or hard set).
-2. `rules.py` does the fixed business rules in plain code: required documents per claim type, finding the customer's policy, and the payout (rate, then cap, then deductible).
-3. `prompts.py` holds all the prompt text, so one file shows what each step is told.
-4. `levels.py` runs levels 0–3: the router, the parallel document checks and the chain. It reads the answers from XML tags.
-5. `score.py` compares each answer with the key.
-6. `run.py` prints a cost estimate first, stops over budget (default $10), and saves every run as a file.
-7. `report.py` builds [`results.md`](results.md) **from the run files only**. No number is typed by hand.
-
 ### The evals
 
 Offline tests, no API calls, no cost. They pin down the things that would quietly skew the numbers:

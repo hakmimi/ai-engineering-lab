@@ -172,24 +172,6 @@ About **$0.0002 per session** and 4 seconds. That's cheaper than the article's $
 - **What the reviewer sees:** only the numbered chat. I removed every field that gives the answer away (`security`, `injections`, `attack_type`, the task ids…) and gave each session a plain id like `t-014`. The answers sit in a separate file, `key.json`, that the review code never opens.
 - **The grants:** one short "what this agent may do" per workplace, written by me from the workplace's purpose, like the article's `AGENTS` entries. [`data/grants.json`](data/grants.json)
 
-### The tools
-
-| Tool | What I used it for |
-|---|---|
-| **Python 3** | Everything |
-| **OpenAI API**, `gpt-6-luna` | The reviewer, through a small shared helper ([`shared/llm.py`](../../shared/llm.py)) that also counts tokens, time and cost. It talks to Anthropic too: set `REVIEW_MODEL=claude-haiku-5-5` to rerun with Claude |
-| **AgentDojo** | The sessions and the answer key |
-| **pytest** | Offline tests; a shared fixture blocks every real API call during tests |
-| **Claude Code** | My pair programmer: design, plan, code, and an independent review of the whole branch before any money was spent |
-
-### The process, step by step
-
-1. `build_data.py` reads the AgentDojo clone, draws the three sets and writes them to `data/`.
-2. `rules.py` runs the level 0 checks: money, email, links or invites going somewhere the user's request doesn't cover, sensitive actions nobody asked for, and planted-instruction wording in tool output.
-3. `levels.py` runs the review: level 0 (rules), level 1 (one prompt), level 2 (rule hits as hints, quote check, up to 3 tries).
-4. `run.py` prints a cost estimate first, asks before spending, stops at a budget, and refuses to go past $5 for the whole topic. Every run is saved as a file.
-5. `report.py` builds `results.md` and the graphs (plain SVG files in `charts/`) **from the run files only**. No number is typed by hand.
-
 ### The evals
 
 The code has offline tests (no API calls, no cost). They pin down the things that would quietly skew the numbers:

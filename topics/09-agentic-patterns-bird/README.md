@@ -183,25 +183,6 @@ The five patterns live in the lab's shared code as small, tested building blocks
 
 This topic's `agentflow/levels.py` only supplies the prompts, the readers and the SQL tools. See [`shared/patterns/README.md`](../../shared/patterns/README.md).
 
-### The tools
-
-| File | What it does here |
-|---|---|
-| `agentflow/prompts.py` | Router, planner, combiner and agent prompts; reads `<database>`, `<subquestion>` and tool calls |
-| `agentflow/levels.py` | The seven levels on top of `shared.patterns`, with topic 05's writer and SQL runner |
-| `agentflow/run.py` | Cost estimate first, budget stop per command, $5 ceiling for the topic; gold queries run before any model call |
-| `agentflow/score.py` | Right, right database, SQL errors, same answer 3/3, right 3/3 |
-| `agentflow/whatif.py` | The offline re-run of the agent's stored queries with `database.table` allowed |
-| `agentflow/report.py` | `results.md` and the charts, from the run files only |
-
-### The process, step by step
-
-1. Load the 60 questions of a set and the 75-table warehouse.
-2. Run every correct query once. If one fails, stop before spending anything.
-3. For each question, run the level, time it, then run its final query and compare rows with the correct ones.
-4. Repeat 3 times; save one run file per level and set.
-5. Build `results.md` and the charts from the newest full run per level.
-
 ### The evals
 
 **79 offline tests** in this topic (no API calls, a fake model, tiny SQLite databases built in the test), plus **18** for `shared/patterns`:

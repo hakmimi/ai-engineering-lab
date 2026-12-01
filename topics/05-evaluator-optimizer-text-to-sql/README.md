@@ -235,26 +235,6 @@ So if you're going to pay for the big model, **pay it to write, not to grade.**
 - **How I drew the sets:** split the 11 databases 6 / 5 with a fixed seed (2026), then drew 18 simple, 30 moderate and 12 challenging questions from each group. Every correct query was run first (read-only, 30 s limit); none failed.
 - **What the model sees:** each table's `CREATE TABLE` text, 3 example rows per table (long cells cut at 60 characters), the hint and the question. Never the correct query, its rows or the difficulty tag.
 
-### The tools
-
-| Tool | What I used it for |
-|---|---|
-| **Python 3** | Everything |
-| **SQLite** (Python's built-in `sqlite3`) | Running every query, **read-only**, with a 10 s limit (30 s for the correct queries) |
-| **OpenAI API**, `gpt-6-luna` / `gpt-6.1-sol` | Writer and grader, through the shared helper ([`shared/llm.py`](../../shared/llm.py)) that counts tokens, time and cost |
-| **BIRD Mini-Dev** | Questions, hints, correct queries, databases |
-| **pytest** | Offline tests; a shared fixture blocks every real API call |
-| **Claude Code** | My pair programmer: design, plan, code and analysis |
-
-### The process, step by step
-
-1. `build_data.py` splits the databases, draws the two sets and writes `data/main.json` and `data/test.json`.
-2. `schema.py` builds the schema text the writer sees.
-3. `levels.py` runs one question at one level: write, run, grade, rewrite, at most 3 writes. Every round is saved: the query, its error, the row count, the grader's verdict and feedback.
-4. `run.py` prints a cost estimate, stops at a budget, and refuses to go past **$10** for the whole topic. Every run is saved as a file.
-5. `score.py` compares each query's rows with the correct query's rows. `lenient.py` adds the "extra columns forgiven" score.
-6. `report.py` builds `results.md` **from the run files only**. No number is typed by hand.
-
 ### The evals
 
 The offline tests (no API calls, no cost) pin down what would quietly skew the numbers:

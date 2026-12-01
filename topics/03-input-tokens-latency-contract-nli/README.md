@@ -165,25 +165,6 @@ Total cost of the whole experiment: **about $3.55**.
 - **Packs:** contracts numbered C01, C02… and stacked until a target size is reached (20K to 151K tokens). Each keeps its sentence numbers, so the proof can still be checked.
 - **Questions:** 17 per chat, one per ContractNLI statement, each naming a contract code.
 
-### The tools
-
-| Tool | What I used it for |
-|---|---|
-| **Python 3** | Everything |
-| **OpenAI Responses API**, streaming | The calls, timed event by event. Prices, model names and the API key come from the shared [`shared/llm.py`](../../shared/llm.py), but the calls go through my own timer, because it needs every stream event |
-| **pytest** | Offline tests with a fake client, no network |
-| **Claude Code** | My pair programmer: design, plan, code and review |
-
-### The process, step by step
-
-1. `timer.py` makes one **streamed** call and records the time of every event: first word, total, tokens and bytes sent.
-2. `packs.py` builds the contract packs, the questions and the prompt text, and reads the answers.
-3. `chat.py` runs one 17-turn chat three ways: cache on, cache off, and `previous_response_id`.
-4. `experiments.py` runs tests 0–4. Variants **take turns** (A, B, A, B…), so a slow minute on my connection hits both.
-5. `stats.py` gives medians, the slow tail, the slope and a bootstrap interval for every difference.
-6. `run.py` prints a cost estimate, asks before spending, and refuses to pass a **$10 ceiling** for the topic. Every run is saved as a file.
-7. `report.py` builds [`results.md`](results.md) **from the run files only**. No number is typed by hand.
-
 ### The evals
 
 Offline tests, no API calls, no cost. They pin down the things that would quietly skew the timing:

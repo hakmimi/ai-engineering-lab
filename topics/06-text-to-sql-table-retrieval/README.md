@@ -171,25 +171,6 @@ Every number came in higher than the guesses. The shape was right, but the guess
 - **Sets:** the 18 databases split 9 and 9 with seed 2026. Main: 173 questions. Held-out: 159.
 - **The answer key** (`key.json`) is built from Snowflake's release and is never committed. The levels never see it. I never download the gold SQL, which the BIRD team keeps gated.
 
-### The tools
-
-| Tool | What I used it for |
-|---|---|
-| **Python 3** | Everything |
-| **OpenAI** `text-embedding-3-small` | Embeddings for tables and questions, cached on disk |
-| **OpenAI** `gpt-6-luna` | Picking 7 of 20 (levels 2, 3, 5) and writing the table summaries (level 5), through the shared helper [`shared/llm.py`](../../shared/llm.py) that counts tokens, time and cost |
-| **My own BM25** | Level 0's keyword search, a few lines in `search.py` |
-| **pytest** | Offline tests. A shared fixture blocks every real API call |
-| **Claude Code** | My pair programmer: design, plan, code, and a fresh review of the whole branch before any money was spent |
-
-### Step by step
-
-1. `build_data.py` downloads both datasets at their pinned commits, reads the schemas and descriptions, splits the databases and writes `data/`.
-2. `summarize.py` writes one summary per table with Pinterest's prompt (level 5 only), once.
-3. `levels.py` runs a question through a level. Levels 2, 3 and 5 send 20 table cards to the LLM and ask for the 7 a query needs, in `<tables>` tags. Only tables it was shown count. A table it wasn't shown is counted as "made up". If it names fewer than 7, the rest are filled from the search list, and that's recorded.
-4. `run.py` prints a cost estimate, refuses to start if the estimate is over budget, stops at the $5 topic ceiling, and saves every repeat to a run file.
-5. `report.py` builds `results.md` and the graphs **from the run files only**. Levels 4 and 4c are built there from level 3's saved answers, and 5j from level 5's, with `joins.py`. `next_search.py` saves search ranks 21 to 23 for the 4c control, from the cached embeddings only.
-
 ### The tests
 
 75 offline tests, no API calls. The ones that guard the numbers:

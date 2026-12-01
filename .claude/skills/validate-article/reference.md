@@ -81,7 +81,7 @@ Dispatch an opus subagent with the branch diff, design and plan. Ask it to look 
 3. `--limit 5` smoke run (first 5 items, 1 repeat) → check one run file by eye.
 4. Full runs, 3 repeats. Stop at the budget; partial runs are marked and not reported.
 Every paid command (smoke runs too) counts toward the $5 ceiling: `spent_so_far` sums all run files.
-If a provider fails (no credit, outage), switching model is allowed **only if disclosed** in the README's tools table and Limitations.
+If a provider fails (no credit, outage), switching model is allowed **only if disclosed** in the README's Limitations.
 
 ## 9 · Report
 
@@ -89,7 +89,7 @@ If a provider fails (no credit, outage), switching model is allowed **only if di
 
 ## 10 · README (template: `templates/README.md`)
 
-Order (fixed): opening hook → the claim → the experiment → how it's scored → results (graphs; main, then held-out) → takeaways → limitations → technical walkthrough (data, tools, step by step, evals, lessons from building it, folder box in `<details>`).
+Order (fixed): opening hook → the claim → the experiment → how it's scored → results (graphs; main, then held-out) → takeaways → limitations → technical walkthrough (data, evals, lessons from building it, folder box in `<details>`).
 **Wording is never reused:** a fresh opening line and topic-specific headings in every post. Posts that all start "So, I came across…" under "How this started" read as machine-made (the author, 2026-11-09).
 Voice: first person, plain, a bit casual. No "delve", "crucial", "robust", "it's worth noting", no tricolons.
 

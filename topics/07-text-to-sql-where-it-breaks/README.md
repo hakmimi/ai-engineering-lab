@@ -152,22 +152,6 @@ The LLM similarity score does much better. The threshold (0.9) was picked on the
 
 ## How it's built
 
-### The parts
-
-| File | What it does |
-|---|---|
-| `gold_tables.py` | Prepares each correct query in SQLite with an authorizer hook and records every table it reads (`data/gold_tables.json`) |
-| `warehouse.py` | Loads all 75 tables, renders the agent's one-line cards and the writer's schema blocks |
-| `agent.py` | The table agent: one call over all cards, returns `<tables>`; reads names case-free, drops made-up ones and counts them |
-| `levels.py` | Levels A, B, C: decide which tables the writer sees, then call topic 05's writer |
-| `score.py` | Right, runs, returns rows; for C also overlap, all found, exact, extra, wrong database |
-| `judge.py` | Uber's LLM similarity, 0 to 1, run after the levels on stored SQL; each distinct query judged once |
-| `signals.py` | Picks the similarity threshold on the main set and compares each signal with the real score |
-| `run.py` | Cost estimate first, budget stop per command, $10 ceiling for the topic |
-| `report.py`, `charts.py` | Build `results.md` and the charts from the run files only |
-
-The writer, its prompt, the SQL runner (read-only, 10 s limit) and the row comparison are **topic 05's code, imported, not copied**, so level A here is the same thing as topic 05's level 0.
-
 ### The tests
 
 38 offline tests (no API calls), on small SQLite databases made inside the tests:

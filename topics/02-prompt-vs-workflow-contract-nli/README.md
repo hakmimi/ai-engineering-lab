@@ -143,26 +143,6 @@ Full tables in [`results.md`](results.md).
 - **How I drew the sets:** `build_data.py` draws 30 NDAs from the dev split and 30 from the test split with a fixed seed, and keeps each statement's label and proof sentence numbers as the dataset has them.
 - **Files:** [`data/main.json`](data/main.json), [`data/test.json`](data/test.json), [`data/statements.json`](data/statements.json) (the 17 statements).
 
-### The tools
-
-| Tool | What I used it for |
-|---|---|
-| **Python 3** | Everything |
-| **OpenAI API**, `gpt-6-luna` and `gpt-6.1-sol` | The model calls, through the same shared helper as topic 01 ([`shared/llm.py`](../../shared/llm.py)) |
-| **A thread pool** | The parallel level, like the cookbook's `parallel()` |
-| **pytest** | Offline tests; a shared fixture blocks every real API call during tests |
-| **Claude Code** | My pair programmer: design, plan, code and review |
-
-### The process, step by step
-
-1. `build_data.py` (one-off) draws the 30 + 30 NDAs from the downloaded dataset into `data/`.
-2. `data.py` loads the statements, the contracts and the answer key (main or test set).
-3. `prompts.py` holds all the prompt text.
-4. `levels.py` runs levels 0–3: the router, the parallel per-statement checks and the chain. It reads the XML-tag answers and drops sentence numbers that don't exist.
-5. `score.py` computes label right, F1 per label, and proof found / precision.
-6. `run.py` prints a cost estimate first, stops over budget (default $10), and saves every run as a file.
-7. `report.py` builds [`results.md`](results.md) **from the run files only**. No number is typed by hand.
-
 ### The evals
 
 Offline tests, no API calls, no cost. They pin down the things that would quietly skew the numbers:

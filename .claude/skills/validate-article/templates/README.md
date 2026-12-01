@@ -72,16 +72,6 @@ and what it shows. Fresh wording every post.>
 - **Source:** <...>
 - **The sets:** <...>
 
-### The tools
-
-| Tool | What it does here |
-|---|---|
-| <tool> | <role> |
-
-### The process, step by step
-
-1. <...>
-
 ### The evals
 
 <What the offline tests check, and how many.>
