@@ -78,3 +78,21 @@ def test_api_error_is_kept_apart(setup):
     assert runmod.main(["--level", "5n", "--yes", "--repeats", "1", "--runs-dir", str(runs_dir)]) == 0
     s = saved(runs_dir)[0]["repeats"][0]["scores"]
     assert s["api_errors"] == 2 and s["right"] is None
+
+
+def test_habits_count_only_answered_results():
+    base = {"error": "", "db": "shop", "sql": "SELECT 1", "final_error": "", "rows_hash": "h", "right": True,
+            "cost_usd": 0.0, "seconds": 1.0, "calls": [], "handoff": False}
+    checked = {**base, "steps": 2, "trace": [{"tool": "run_sql", "sql": "SELECT 1"}, {"tool": "answer", "sql": "SELECT 1"}]}
+    capped = {**base, "db": None, "sql": "", "stop": "cap", "steps": 8,
+              "trace": [{"tool": "describe"}] * 8}  # hit the step cap: no answer
+    at_once = {**base, "steps": 1, "trace": [{"tool": "answer", "sql": "SELECT 1"}]}
+    s = score_repeat({"1": checked, "2": capped, "3": at_once}, {k: "shop" for k in "123"})
+    assert (s["ran_first"], s["answered_at_once"]) == (0.5, 0.5)
+
+
+def test_duplicate_qids_refused(setup, capsys):
+    runs, mp, _ = setup
+    mp.setattr(runmod, "load_set", lambda name: QS + [QS[0]])
+    assert runmod.main(["--level", "0", "--set", "main", "--yes", "--runs-dir", str(runs)]) == 3
+    assert "twice" in capsys.readouterr().out and saved(runs) == []

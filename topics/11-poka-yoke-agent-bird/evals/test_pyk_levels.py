@@ -65,6 +65,8 @@ def test_5ng_rejects_prefixed_sql_then_accepts_fixed(world):
     assert ANSWER_REJECTED.split("{error}")[0].strip() in llm.calls[1][1] and "no such table" in llm.calls[1][1]
     assert (out["stop"], out["steps"], out["rejected"], out["sql"]) == (
         "answer", 2, 1, "SELECT sum(total) FROM orders WHERE cid = 1")
+    (rej,) = out["rejections"]
+    assert (rej["step"], rej["sql"]) == (1, "SELECT * FROM shop.orders") and "no such table" in rej["error"]
 
 
 def test_5g_last_step_failing_answer_is_final(world):

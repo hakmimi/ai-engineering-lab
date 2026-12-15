@@ -56,7 +56,8 @@ def _set_section(runs: dict, w: dict | None) -> list[str]:
              if lo is not None]
     if moves:
         move, lv = max(moves)
-        out += [f"Noise floor: one question is {100 / 60:.1f} points. Repeats of the same level moved by up to "
+        n = max(r["questions"] for r in runs.values() if r)
+        out += [f"Noise floor: one question is {100 / n:.1f} points. Repeats of the same level moved by up to "
                 f"{move * 100:.0f} points (level {lv}), so smaller gaps between levels are not clear effects.", ""]
     agents = [lv for lv in AGENT if runs[lv]]
     if agents:

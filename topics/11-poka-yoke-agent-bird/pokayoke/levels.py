@@ -34,10 +34,10 @@ def _agent(q, ctx: Ctx, cards, path_of, real_names: bool, checked: bool) -> dict
     table_list = render_real_cards(cards) if real_names else render_cards(cards)
     system = agent_intro(real_names, checked).format(cards=table_list, max_steps=AGENT_MAX_STEPS)
     evidence = q.evidence or "(none)"
-    state = {"last": False, "rejected": 0}
+    state = {"last": False, "rejected": 0, "step": 0, "rejections": []}
 
     def call(n, history, last):
-        state["last"] = last
+        state["last"], state["step"] = last, n
         steps = "\n".join(STEP.format(action=a, observation=o) for a, o in history)
         prompt = AGENT_STEP.format(question=q.question, evidence=evidence, history=f"\n{steps}\n" if history else "",
                                    n=n, max_steps=AGENT_MAX_STEPS, last=AGENT_LAST if last else "")
@@ -62,6 +62,7 @@ def _agent(q, ctx: Ctx, cards, path_of, real_names: bool, checked: bool) -> dict
             r = run_sql(path_of(db), sql, timeout_s=RUN_TIMEOUT_S, max_rows=PREVIEW_ROWS)
             if r.error:
                 state["rejected"] += 1
+                state["rejections"].append({"step": state["step"], "sql": sql, "error": r.error})
                 return ANSWER_REJECTED.format(error=r.error)
         return patterns.Final((db, sql))
 
@@ -70,7 +71,7 @@ def _agent(q, ctx: Ctx, cards, path_of, real_names: bool, checked: bool) -> dict
              "answer": on_database(answer)}
     run = patterns.agent_loop(call, read_action, tools, AGENT_MAX_STEPS,
                               render=lambda name, args, _text: render_action(name, args), bad_action=BAD_ACTION)
-    extra = {"rejected": state["rejected"]} if checked else {}
+    extra = {"rejected": state["rejected"], "rejections": state["rejections"]} if checked else {}
     if run.final is None:
         return {**out, "stop": "cap", "steps": run.steps, "trace": run.trace, **extra}
     db, sql = run.final

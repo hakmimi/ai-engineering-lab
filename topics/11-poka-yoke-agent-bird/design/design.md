@@ -42,7 +42,9 @@ Not tested: other tasks, other models, native function calling, Anthropic's SWE-
 
 BIRD Mini-Dev SQLite: 500 questions on 11 databases (75 tables), each with a hint, gold SQL by the BIRD authors, and a
 difficulty. Topics 05/07/09 used 60 + 60 of them. **380 are unused**: 216 on the 6 main databases, 164 on the 5 held-out
-databases (simple 38, moderate 90, challenging 36).
+databases (simple 38, moderate 90, challenging 36). Two of those (ids 137 and 138) are listed twice in the raw file,
+identical rows, so the pool really holds **162 distinct questions** (moderate 88). Found by the pre-run review; each id
+is kept once and the set redrawn, before anyone read it.
 
 **Left out:** nothing new.
 
@@ -63,7 +65,7 @@ The prompt text for the new tool behaviour is written on the main set only.
 ## 5. Data sets (decided)
 
 - **Main set (tuning allowed):** topic 09's 60 main questions, unchanged, so main-set numbers compare with topic 09.
-- **New held-out set (never tuned on):** **60 new questions** drawn from the 164 unused questions on the 5 held-out
+- **New held-out set (never tuned on):** **60 new questions** drawn from the 162 distinct unused questions on the 5 held-out
   databases, seed 2026, the same mix as before (simple 18 / moderate 30 / challenging 12).
   **Why new:** topic 09's held-out set is where we found the table-name failure. Testing the fix on it would be tuning on
   held-out. The new questions are on the same 5 databases (so the trap is still there), but no one has looked at them.
@@ -81,7 +83,7 @@ Per level and set, **3 repeats**.
 | **Right** | The final query returns the gold rows (BIRD's rule, order and duplicates ignored) |
 | **Same answer 3/3** | All 3 repeats end the same way |
 | **SQL errors** | Final answers that don't run |
-| **Checked before answering** | Share of answers whose query had run without error before it was final |
+| **Checked before answering** | Share of answered runs where the agent ran that exact final query with run_sql first (any result), as topic 09 measured it; runs that hit the step cap have no answer and are left out. Settled before any run, after the review |
 | Steps | Agent steps per question (cap 10) |
 | API errors | Kept apart, never scored as wrong |
 | $, seconds, calls | Per question (median seconds) |

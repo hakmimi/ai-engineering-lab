@@ -1,4 +1,9 @@
 {
+ "duplicate_ids_in_raw": [
+  137,
+  138
+ ],
+ "duplicates": "rows repeated in mini_dev_sqlite.json; each id kept once",
  "seed": 2026,
  "mix": {
   "simple": 18,
@@ -13,7 +18,7 @@
   "toxicology"
  ],
  "pool_size": {
-  "moderate": 90,
+  "moderate": 88,
   "simple": 38,
   "challenging": 36
  },

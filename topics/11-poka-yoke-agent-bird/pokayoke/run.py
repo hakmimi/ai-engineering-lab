@@ -77,6 +77,10 @@ def main(argv: list[str] | None = None) -> int:
     load_env()
     model = default_model("small")
     questions = load_set(args.set)[: args.limit] if args.limit else load_set(args.set)
+    twice = sorted({q.qid for q in questions if [x.qid for x in questions].count(q.qid) > 1})
+    if twice:
+        print(f"Question ids listed twice: {twice}. Results are keyed by id, so nothing run.")
+        return 3
     cards = load_cards()
     spent = spent_so_far(args.runs_dir)
 

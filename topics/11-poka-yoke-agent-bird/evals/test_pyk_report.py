@@ -51,7 +51,7 @@ def test_results_tables(tmp_path):
     assert "| 5ng · both | 25% | 75% | 0.25 | 1.2 |" in text
     assert "Tool levels minus level 5, in points:" in text and "| 5ng · both | +48 |" in text
     assert "Tool levels minus level 0 (one prompt), in points:" in text and "| 5ng · both | +0 |" in text
-    assert "Noise floor: one question is 1.7 points" in text and "up to 5 points (level 5)" in text
+    assert "Noise floor: one question is 25.0 points" in text and "up to 5 points (level 5)" in text
 
 
 def test_whatif_line_for_level_5(tmp_path):
@@ -64,3 +64,8 @@ def test_charts_written(tmp_path):
     paths = build_charts(_write(tmp_path), tmp_path / "charts")
     assert sorted(p.name for p in paths) == ["right-by-level.svg", "same-answer-by-level.svg"]
     assert "5ng · both" in paths[0].read_text(encoding="utf-8")
+
+
+def test_noise_line_uses_the_question_count(tmp_path):
+    text = build_results(_write(tmp_path))
+    assert "one question is 25.0 points" in text

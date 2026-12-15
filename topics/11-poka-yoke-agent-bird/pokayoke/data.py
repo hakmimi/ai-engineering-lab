@@ -28,9 +28,14 @@ def _question(row: dict) -> dict:
             "gold_sql": row["SQL"], "difficulty": row["difficulty"]}
 
 
+def _unique(rows) -> list[dict]:
+    return list({r["question_id"]: r for r in rows}.values())
+
+
 def draw_new(rows: list[dict], used: set[int], seed: int = SEED) -> list[dict]:
-    """Unused questions on the held-out databases, MIX per difficulty, sorted by id before drawing."""
-    pool = sorted((r for r in rows if r["db_id"] in HELD_DBS and r["question_id"] not in used),
+    """Unused questions on the held-out databases, MIX per difficulty, sorted by id before drawing.
+    BIRD Mini-Dev lists a few question_ids twice (identical rows); each id enters the pool once."""
+    pool = sorted(_unique(r for r in rows if r["db_id"] in HELD_DBS and r["question_id"] not in used),
                   key=lambda r: r["question_id"])
     rng = random.Random(seed)
     out = []
@@ -54,8 +59,11 @@ def main() -> int:
     new = draw_new(rows, used)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "new.json").write_text(json.dumps(new, indent=1, ensure_ascii=False), encoding="utf-8")
-    pool = Counter(r["difficulty"] for r in rows if r["db_id"] in HELD_DBS and r["question_id"] not in used)
-    log = {"seed": SEED, "mix": MIX, "held_dbs": list(HELD_DBS), "pool_size": dict(pool),
+    held = [r for r in rows if r["db_id"] in HELD_DBS and r["question_id"] not in used]
+    pool = Counter(r["difficulty"] for r in _unique(held))
+    dupes = sorted(q for q, n in Counter(r["question_id"] for r in held).items() if n > 1)
+    log = {"duplicate_ids_in_raw": dupes, "duplicates": "rows repeated in mini_dev_sqlite.json; each id kept once",
+           "seed": SEED, "mix": MIX, "held_dbs": list(HELD_DBS), "pool_size": dict(pool),
            "excluded": "every qid in topic 05's main.json and test.json",
            "source": "topics/05-evaluator-optimizer-text-to-sql/data/raw/mini_dev_sqlite.json"}
     (DATA_DIR / "build_log.json").write_text(json.dumps(log, indent=1), encoding="utf-8")

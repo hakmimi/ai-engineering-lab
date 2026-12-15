@@ -54,3 +54,17 @@ def test_new_set_is_fresh_and_on_heldout_dbs():
 def test_load_set_main_is_topic05_main():
     assert data.load_set("main") == d05.load_set("main")
     assert data.SETS == ("main", "new")
+
+
+def test_draw_new_drops_duplicate_ids():
+    pool = _pool()
+    twins = pool + [dict(r) for r in pool]  # BIRD Mini-Dev lists some question_ids twice
+    got = data.draw_new(twins, set())
+    assert len({r["qid"] for r in got}) == len(got) == 60
+    assert got == data.draw_new(pool, set())
+
+
+@pytest.mark.skipif(not NEW.exists(), reason="new.json not built yet")
+def test_new_set_has_unique_ids():
+    rows = json.loads(NEW.read_text(encoding="utf-8"))
+    assert len({r["qid"] for r in rows}) == len(rows) == 60
