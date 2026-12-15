@@ -5,6 +5,7 @@ r"""Build results.md and the charts from saved run files only.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from statistics import mean
@@ -12,7 +13,7 @@ from statistics import mean
 from contextrot.packs import LEVELS, SIZE
 from contextrot.paths import CHARTS_DIR, RUNS_DIR, TOPIC_DIR
 from shared.charts import bar_chart, pct
-from shared.runs import latest_run
+from shared.runs import latest_run, spent_so_far
 
 NAMES = {"0": "0 · most common label", "1": "1 · NDA alone", "2": "2 · 5 NDAs", "3": "3 · 15 NDAs", "4": "4 · 30 NDAs",
          "2s": "2s · 5, shuffled", "3s": "3s · 15, shuffled", "4s": "4s · 30, shuffled"}
@@ -69,7 +70,20 @@ def build_results(runs_dir: Path) -> str:
         if ns:
             lines += ["", f"Noise: one question is {100 / ns[0]:.1f} points."]
         lines.append("")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines + spend_lines(runs_dir)) + "\n"
+
+
+def spend_lines(runs_dir: Path) -> list[str]:
+    """Money over every run file: smoke, failed, partial and replaced runs count too."""
+    files = sorted(runs_dir.rglob("level-*.json")) if runs_dir.exists() else []
+    if not files:
+        return []
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    used = {(s, lv, r["created"]) for s in SET_NAMES for lv, r in level_runs(runs_dir, s).items() if r}
+    left_out = sum((r["set"], r["level"], r["created"]) not in used for r in runs)
+    return ["## Spend", "", f"All {len(files)} run files: ${spent_so_far(runs_dir):.2f}; largest single run "
+            f"${max(r['cost_usd'] for r in runs):.2f} (topic ceiling $5, $1 per run). {left_out} run files are not in the "
+            "tables (smoke runs, partial runs, and full runs replaced by a newer one); their cost is counted here.", ""]
 
 
 def build_charts(runs_dir: Path, out_dir: Path = CHARTS_DIR) -> list[Path]:

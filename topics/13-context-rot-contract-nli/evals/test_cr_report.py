@@ -63,3 +63,16 @@ def test_spot_pick_10_and_10():
     got = pick(key, 2026)
     assert len(got) == 20 and len(set(got)) == 20 and got == pick(key, 2026)
     assert sum(key[q].label == "not_mentioned" for q in got) == 10
+
+
+def test_spend_counts_every_run_file(tmp_path):
+    runs = _world(tmp_path)
+    smoke = _run(0.75) | {"limit": 1, "cost_usd": 0.05}
+    save_run(runs, "main", "1", smoke, stamp="20261215-000004")
+    old = _run(0.75) | {"cost_usd": 0.3}
+    save_run(runs, "test", "1", old, stamp="20261215-000005")
+    save_run(runs, "test", "1", _run(0.75), stamp="20261215-000006")
+    text = build_results(runs)
+    assert "## Spend" in text
+    assert "6 run files: $1.15" in text and "largest single run $0.30" in text
+    assert "2 run files are not in the tables" in text
