@@ -135,7 +135,7 @@ A review before any money was spent found five problems. All were fixed before t
 - **The lenient reader took the wrong number.** In "18 (3 boxes of 6)" it took the 6. It now drops a trailing note in brackets and reads the number before it.
 - **A smoke run could touch the held-out set.** A 5-question test run on held-out would have meant looking at it early. The runner now refuses it.
 - **The model could change under me.** The runner followed an environment setting for the model, while the design pins `gpt-6-luna`. It's now fixed in the code, and a test checks the model that is actually called.
-- **Text from the unlicensed dataset got into a note.** A two-word name from the dataset, meant as an example, slipped into the data notice. It's gone from the files (an older commit still has it). A test now scans every committed topic file for any pair of names from Last Letter.
+- **Text from the unlicensed dataset got into a note.** A two-word name from the dataset, meant as an example, slipped into the data notice. It's gone from the files, and the topic was squash-merged into main, so main's history doesn't have it either. A test now scans every committed topic file for any pair of names from Last Letter.
 
 <details>
 <summary><b>The folder and how to run it</b></summary>
