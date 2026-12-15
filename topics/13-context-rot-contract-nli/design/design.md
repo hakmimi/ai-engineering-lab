@@ -134,3 +134,9 @@ Answer tag format, how span ids are shown, chart layout.
 ## Publish (decided at stop 2)
 
 Date: **2027-01-04T10:00:00+02:00** · Publish without asking again: **no** (not given; ask before publishing)
+
+## Spot check (decided at stop 3, 2026-12-15)
+
+The author did not mark `spot-check.md` and accepts ContractNLI's published answer key as is. Paid runs approved.
+The README must say under Limitations: "spot check not done by the author; ContractNLI's key accepted as published".
+Level 4 main re-run with 1 worker after 29 rate-limit failures; the failed run is kept and its cost counted.
