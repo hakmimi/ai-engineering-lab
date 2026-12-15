@@ -1,0 +1,104 @@
+{
+ "seed": 2026,
+ "raw_files": {
+  "test.jsonl": {
+   "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+   "bytes": 749738
+  },
+  "lastletter-test.json": {
+   "sha256": "60495b96896bc6fc0b7f758cc209af2ea976334562670e40c6c31f81d35b06ec",
+   "bytes": 22945
+  },
+  "lastletter-train.json": {
+   "sha256": "50726a0d6fd1382e7c2bef27a8414351a5e47bdc561798450750f482961e4bf8",
+   "bytes": 53433
+  }
+ },
+ "rows": {
+  "test.jsonl": 1319,
+  "lastletter-test.json": 150,
+  "lastletter-train.json": 350
+ },
+ "skipped": {
+  "gsm8k-main": [],
+  "gsm8k-heldout": [],
+  "lastletter-main": [],
+  "lastletter-heldout": []
+ },
+ "pools": {
+  "gsm8k": {
+   "main_half": 659,
+   "heldout_half": 660
+  },
+  "lastletter": {
+   "main": 350,
+   "heldout": 150
+  }
+ },
+ "lastletter_key_check": {
+  "checked": 500,
+  "match": 485,
+  "mismatches": [
+   {
+    "file": "lastletter-train.json",
+    "row": 36
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 67
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 76
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 84
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 166
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 275
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 291
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 293
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 324
+   },
+   {
+    "file": "lastletter-train.json",
+    "row": 329
+   },
+   {
+    "file": "lastletter-test.json",
+    "row": 25
+   },
+   {
+    "file": "lastletter-test.json",
+    "row": 56
+   },
+   {
+    "file": "lastletter-test.json",
+    "row": 94
+   },
+   {
+    "file": "lastletter-test.json",
+    "row": 102
+   },
+   {
+    "file": "lastletter-test.json",
+    "row": 119
+   }
+  ]
+ }
+}

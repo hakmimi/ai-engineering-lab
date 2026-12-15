@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free text or JSON</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #dde1e8;
+    --ai: #4f46e5; --route: #b45309; --code: #0f766e; --score: #15803d; --agent: #be123c;
+    --sans: "Segoe UI", system-ui, sans-serif; --mono: Consolas, ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6e9ef; --muted: #9aa4b5; --line: #2c3442;
+    --ai: #a5a1ff; --route: #f4b267; --code: #5fd3c4; --score: #6ee7a0; --agent: #fb7f9b; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6e9ef; --muted: #9aa4b5; --line: #2c3442;
+    --ai: #a5a1ff; --route: #f4b267; --code: #5fd3c4; --score: #6ee7a0; --agent: #fb7f9b; color-scheme: dark; }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); margin: 0; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .row { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+  .tag { font: 700 18px var(--mono); color: var(--c); display: flex; align-items: center; justify-content: center;
+         background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--surface);
+          border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; }
+  .flow b { margin-right: 8px; min-width: 190px; }
+  .step { font-size: 14px; border: 1px solid var(--line); border-top: 3px solid var(--s); border-radius: 6px; padding: 3px 8px; }
+  .arrow { color: var(--muted); }
+  .ai { --s: var(--ai); } .rt { --s: var(--route); } .cd { --s: var(--code); } .ag { --s: var(--agent); }
+  .end { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; }
+  .box b { display: block; color: var(--c); }
+  .box span { font-size: 14px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--s); margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 760px) { .end { grid-template-columns: 1fr; } .flow b { min-width: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Free text or JSON: one question, three ways to ask for the answer</h1>
+  <p class="sub">A GSM8K word problem or a Last Letter puzzle goes in. Every level sends the same words except the last line. The key never reaches the model.</p>
+  <div class="legend"><span class="ai"><i></i>AI call (gpt-6-luna, 2,000-token cap)</span><span class="cd"><i></i>code</span><span class="rt"><i></i>API enforces</span></div>
+
+  <div class="row" style="--c: var(--ai)"><div class="tag">1</div><div class="flow"><b>Free text</b>
+    <span class="step ai">"…then end with one last line: Answer: …"</span><span class="arrow">→</span>
+    <span class="step cd">strict: last Answer: line</span></div></div>
+  <div class="row" style="--c: var(--route)"><div class="tag">2</div><div class="flow"><b>JSON by instruction</b>
+    <span class="step ai">"Reply with only a JSON object: reasoning, answer"</span><span class="arrow">→</span>
+    <span class="step cd">strict: whole reply is JSON with answer</span></div></div>
+  <div class="row" style="--c: var(--agent)"><div class="tag">3</div><div class="flow"><b>Strict JSON schema</b>
+    <span class="step ai">same words as level 2</span><span class="step rt">+ schema {reasoning, answer}, strict</span><span class="arrow">→</span>
+    <span class="step cd">strict: answer key</span></div></div>
+
+  <div class="end">
+    <div class="box" style="--c: var(--score)"><b>Right</b><span>Strict read matches the published key (GSM8K: as numbers; Last Letter: lower case, no spaces).</span></div>
+    <div class="box" style="--c: var(--code)"><b>Right, lenient read</b><span>One reader for all levels: an answer key or answer line anywhere, else the last number / 4-letter word.</span></div>
+    <div class="box" style="--c: var(--muted)"><b>Kept apart</b><span>Format broken, cut off, empty, API errors. Never scored as wrong.</span></div>
+  </div>
+  <p class="sub" style="margin-top:18px">GSM8K 60 main + 100 held-out; Last Letter 50 main + 100 held-out. 3 repeats per level. Seed 2026, split before drawing.</p>
+</div>
+</body>
+</html>
