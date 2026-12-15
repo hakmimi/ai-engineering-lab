@@ -1,7 +1,7 @@
 # Topic 15: Should you still tell a reasoning model to "think step by step"? (BIRD Mini-Dev) — Design
 
 Date: 2026-12-15
-Status: **waiting for the author (stop 2)**
+Status: **approved** (2026-12-15, in chat, stop 2)
 Folder: `topics/15-step-by-step-reasoning-bird/` in `hakmimi/ai-engineering-lab`
 Source article: OpenAI, "Reasoning best practices" (no date on the page),
 https://developers.openai.com/api/docs/guides/reasoning-best-practices
@@ -71,7 +71,7 @@ text except one line.
 
 No level 0 without a model: there is no free baseline that writes SQL. Level 1 is the baseline.
 
-**Note on "plain" (open question 1).** Topic 05's level 0 prompt is not plain: its last line says "Think it through in
+**Note on "plain" (decided at stop 2: drop the line).** Topic 05's level 0 prompt is not plain: its last line says "Think it through in
 `<thoughts></thoughts>`, then put only the final query (one SELECT statement) in `<sql></sql>`." That is itself a "think
 first" prompt. Claude's recommendation: drop that line for level 1, as in the table above. Topic 05's own level 0 runs
 (main set, same model, run 2026-11-09) can then be shown as a free reference point ("think in tags"), main set only.
@@ -111,7 +111,9 @@ Per level and set, **3 repeats**.
 **What the article suggests:** step by step is "unnecessary" and "can sometimes hinder"; zero shot first. No numbers.
 **What topic 05 saw (not a test of this):** its level 0 (the "think in tags" prompt) was right on 54% of the main set
 (topic 05's `results.md`, 3 repeats).
-**What I expect** (the author's guesses, written before any run): TODO(owner): guess — right, held-out, levels 1, 2, 3.
+**What I expect** (written 2026-12-15, before any run): the author asked Claude to write the guesses.
+**Claude's guess (owner delegated)**, right, new held-out set: level 1 ≈ 56%, level 2 ≈ 56%, level 3 ≈ 58%. Bet: "step
+by step" makes no difference beyond the noise floor but raises visible output tokens; the examples help a little at most.
 
 `results.md` is generated from run files only.
 
@@ -147,8 +149,7 @@ Claude's calls (the author can change them):
 - **Package:** `stepbystep`. Branch `topic-15-step-by-step-reasoning-bird`, worktree `C:\Workshop\ai-engineering-lab-topic15`.
 
 **Build order (blocker).** The new held-out set must leave out topic 11's `data/new.json`, which is only on the unmerged
-branch `topic-11-poka-yoke-agent-bird`. Build after topic 11 merges (Recommended; its post is set for 2026-12-21), or read
-the file from that branch and record its commit in `build_log.json`.
+branch `topic-11-poka-yoke-agent-bird`. Decided at stop 2: **build after topic 11 merges** (its post is set for 2026-12-21), then rebase on `main`.
 
 ## 8. Goals, non-goals, anti-goals
 
@@ -176,11 +177,19 @@ ids, `build_log.json`, `NOTICE.md`), `stepbystep/`, `evals/`, `charts/`, `result
 - Pointing at topic 05's git-ignored `data/raw/` from the worktree, as topic 11 does.
 - Chart layout.
 
-## Open questions for the author (stop 2)
+## Decided at stop 2 (2026-12-15)
 
-1. **What "plain" means:** topic 05's prompt **without** its "Think it through in `<thoughts>`" line (Recommended), or
-   topic 05's prompt exactly (then levels 1 and 2 are both "think first" prompts, and the test is weaker).
-2. **Your guesses** for right on the held-out set, levels 1, 2 and 3 (written here before any run).
-3. **If the smoke run shows 0 reasoning tokens** at the default: go on (and say so), or stop.
-4. **Publish date:** proposal **2027-01-18T10:00:00+02:00**. Publish without asking again: yes / no?
-5. **When to build:** after topic 11 merges (Recommended).
+The author answered "Yes" to: "Do you approve all 3 designs with the recommended choices, the 3 dates, and the 2
+downloads for topic 16?"
+
+1. **"Plain":** topic 05's level 0 prompt **without** the "Think it through in `<thoughts>`" line. Topic 05's existing
+   level 0 runs (main set) are shown as a free reference point ("think in tags"), not re-run.
+2. **Guesses:** written by Claude, marked "Claude's guess (owner delegated)" (section 6).
+3. **0 reasoning tokens in the smoke run:** not decided; if it happens, ask the author before the full runs (section 2).
+4. **Publish date:** **2027-01-18T10:00:00+02:00**. Publish without asking again: **no** (not given). **Publish needs
+   the owner's yes.**
+5. **When to build:** after topic 11 merges (rebase on `main` first).
+
+## Publish (decided at stop 2)
+
+Date: **2027-01-18T10:00:00+02:00** · Publish without asking again: **no** (publish needs the owner's yes)
