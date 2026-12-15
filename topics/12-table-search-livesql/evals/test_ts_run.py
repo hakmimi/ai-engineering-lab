@@ -64,3 +64,23 @@ def test_api_failure_is_failed_not_scored(setup, monkeypatch):
     assert run.main(["--level", "7", "--yes", "--repeats", "1", "--runs-dir", str(runs)]) == 0
     a = _files(runs)[0]["repeats"][0]["answers"]["m-002"]
     assert a["status"] == "failed" and "down" in a["error"]
+
+
+def test_measured_estimate_from_newest_smoke_run(tmp_path):
+    from shared.runs import save_run
+    runs = tmp_path / "runs"
+    assert run.measured_estimate("6", 173, 3, runs) is None
+    one = {"answers": {}, "cost_usd": {}}
+    save_run(runs, "main", "6", {"limit": 5, "n": 5, "cost_usd": 0.03, "repeats": [one] * 3}, stamp="20261215-000001")
+    save_run(runs, "main", "6", {"limit": 5, "n": 5, "cost_usd": 0.015, "repeats": [one] * 3}, stamp="20261215-000002")
+    save_run(runs, "main", "6", {"limit": None, "n": 173, "cost_usd": 9.0, "repeats": [one] * 3}, stamp="20261215-000003")
+    assert run.measured_estimate("6", 173, 3, runs) == pytest.approx(0.015 / 15 * 173 * 3 * run.SMOKE_MARGIN)
+    assert run.measured_estimate("7", 173, 3, runs) is None
+
+
+def test_full_run_uses_measured_estimate(setup, monkeypatch, capsys):
+    runs, _ = setup
+    monkeypatch.setattr(run, "estimate_cost_usd", lambda *a, **k: 5.0)
+    monkeypatch.setattr(run, "measured_estimate", lambda *a, **k: 0.5)
+    assert run.main(["--level", "6", "--dry-run", "--runs-dir", str(runs)]) == 0
+    assert "$0.500 (measured in the smoke run" in capsys.readouterr().out

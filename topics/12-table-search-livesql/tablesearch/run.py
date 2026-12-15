@@ -10,6 +10,7 @@ From the repo root (PowerShell):
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import threading
 import time
@@ -42,6 +43,23 @@ def estimate_cost_usd(level: str, questions, tables, model: str, repeats: int) -
         tokens_in = (len(SYSTEM) + len(q.text) + n * avg_card) / 4
         total += repeats * (tokens_in * p["input"] + RERANK_MAX_TOKENS * p["output"]) / 1_000_000
     return total
+
+
+SMOKE_MARGIN = 1.5  # as topic 09: the smoke run's cost per question and repeat, plus half again
+
+
+def measured_estimate(level: str, n_items: int, repeats: int, runs_dir: Path) -> float | None:
+    """From the newest smoke run (limit set) of this level: cost per question and repeat x n x repeats x margin.
+    Run the smoke run with --repeats 3, so the provider's prompt cache on repeats 2-3 is in the measurement."""
+    best = None
+    for path in runs_dir.rglob(f"level-{level}-*.json") if runs_dir.exists() else []:
+        r = json.loads(path.read_text(encoding="utf-8"))
+        if r.get("limit") is not None and (best is None or path.name > best[0]):
+            best = (path.name, r)
+    if best is None:
+        return None
+    r = best[1]
+    return r["cost_usd"] / (r["n"] * max(1, len(r["repeats"]))) * n_items * repeats * SMOKE_MARGIN
 
 
 def _failed(error: str) -> dict:
@@ -91,11 +109,14 @@ def main(argv: list[str] | None = None) -> int:
     model = rerank_model()
     questions = load_questions(a.set)[: a.limit] if a.limit else load_questions(a.set)
     tables = load_tables()
-    estimate = estimate_cost_usd(a.level, questions, tables, model, a.repeats)
+    estimate, how = estimate_cost_usd(a.level, questions, tables, model, a.repeats), "upper side"
+    measured = None if a.limit else measured_estimate(a.level, len(questions), a.repeats, a.runs_dir)
+    if measured is not None:
+        estimate, how = measured, f"measured in the smoke run, x{SMOKE_MARGIN}"
     spent = spent_so_far(a.runs_dir)
     method, n = SPEC[a.level]
     print(f"Level {a.level} ({method} top {n} -> {model} picks 7), {a.set} set: {len(questions)} questions x {a.repeats} "
-          f"repeats. Estimated ${estimate:.3f} (upper side); spent so far ${spent:.3f} of ${DEFAULT_CEILING_USD:.0f}")
+          f"repeats. Estimated ${estimate:.3f} ({how}); spent so far ${spent:.3f} of ${DEFAULT_CEILING_USD:.0f}")
     if a.dry_run:
         return 0
     if estimate > a.budget:
