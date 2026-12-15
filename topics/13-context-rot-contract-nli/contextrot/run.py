@@ -70,16 +70,14 @@ class Ledger:
             self.total += usd
 
 
-def _ask_pack(pack, doc: str, statements, model: str, ledger: Ledger, cache_key: str = "",
-              layout=None) -> dict:
+def _ask_pack(pack, doc: str, statements, model: str, ledger: Ledger, cache_key: str = "") -> dict:
     system, out = system_text(pack), {}
     for s in statements:  # one after another: the pack is a shared cacheable prefix
         if not ledger.can_start():
             break
         tracker, start = Tracker(), time.perf_counter()
         try:
-            prompt, instructions = (question_text(pack, s), system) if layout is None else layout(pack, s)
-            text = llm_call(prompt, cached_system=instructions, model=model, tracker=tracker,
+            text = llm_call(question_text(pack, s), cached_system=system, model=model, tracker=tracker,
                             label=f"l{pack.level}:{pack.target_code}:{s.sid}", max_tokens=ANSWER_TOKENS,
                             cache_key=cache_key or None)
             ans, error = read_answer(text, pack), ""
@@ -95,10 +93,9 @@ def _ask_pack(pack, doc: str, statements, model: str, ledger: Ledger, cache_key:
     return out
 
 
-def main(argv: list[str] | None = None, *, levels=LEVELS, runs_dir=RUNS_DIR, pack_levels=None,
-         layouts=None, model_name=None, run_label="t13") -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run one context-rot level over one set.")
-    ap.add_argument("--level", required=True, choices=levels)
+    ap.add_argument("--level", required=True, choices=LEVELS)
     ap.add_argument("--set", default="main", choices=SETS)
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--packs", type=int, default=None, help="only the first N target NDAs (smoke runs; the report ignores them)")
@@ -106,23 +103,17 @@ def main(argv: list[str] | None = None, *, levels=LEVELS, runs_dir=RUNS_DIR, pac
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--runs-dir", type=Path, default=runs_dir)
+    ap.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
     a = ap.parse_args(argv)
-    if a.repeats < 1 or a.workers < 1 or a.budget <= 0 or (a.packs is not None and a.packs < 1):
-        ap.error("repeats, workers, budget and pack limit must be positive")
-    if layouts and a.packs is not None and a.set != "main":
-        ap.error("smoke runs use the main set")
 
     load_env()
-    model = (model_name or default_model("small")) if a.level != "0" else "none"
+    model = default_model("small") if a.level != "0" else "none"
     repeats = a.repeats if a.level != "0" else 1
     choice = load_choices(a.set)
     by_id = {c.doc_id: c for c in load_contracts(a.set)}
     statements = load_statements()
     targets = choice["targets"][: a.packs] if a.packs else choice["targets"]
-    pack_level = (pack_levels or {}).get(a.level, a.level)
-    layout = (layouts or {}).get(a.level)
-    packs = [] if a.level == "0" else [build(pack_level, t, by_id, choice, a.set) for t in targets]
+    packs = [] if a.level == "0" else [build(a.level, t, by_id, choice, a.set) for t in targets]
     n_q = len(targets) * len(statements)
 
     estimate, how = estimate_cost_usd(a.level, packs, len(statements), repeats, model if packs else "gpt-6-luna"), "upper side, no cache"
@@ -148,7 +139,7 @@ def main(argv: list[str] | None = None, *, levels=LEVELS, runs_dir=RUNS_DIR, pac
 
     raw_key = load_answer_key(a.set)
     key = {f"{d}:{sid}": ans for d in targets for sid, ans in raw_key[d].items()}
-    ledger, reps, partial = Ledger(min(a.budget, DEFAULT_CEILING_USD - spent)), [], False
+    ledger, reps, partial = Ledger(a.budget), [], False
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
     def save(is_partial: bool) -> Path:
@@ -168,7 +159,7 @@ def main(argv: list[str] | None = None, *, levels=LEVELS, runs_dir=RUNS_DIR, pac
                 break
             with ThreadPoolExecutor(max_workers=a.workers) as pool:
                 parts = list(pool.map(lambda pt: _ask_pack(pt[0], pt[1], statements, model, ledger,
-                                                           f"{run_label}-{a.set}-{a.level}-{pt[1]}", layout), zip(packs, targets)))
+                                                           f"t13-{a.set}-{a.level}-{pt[1]}"), zip(packs, targets)))
             results = {q: r for part in parts for q, r in part.items()}
         s = score_repeat(results, {q: key[q] for q in results}, {q: r["target"] for q, r in results.items()})
         reps.append({"results": results, "scores": s})

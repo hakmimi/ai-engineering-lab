@@ -24,3 +24,7 @@ Before minus after: +1.0 points.
 | Topic 13 reference | 68 | 80.4% | 79.4%–80.9% | 78.4% | 0.0% | 0.0 | 0.0 | 98.0% | 0.00034 | 4.28 |
 
 Before minus after: +0.2 points.
+
+## Spend
+
+All 8 run files: $0.58; largest single run $0.16 (topic ceiling $5, $1 per run). 2 run files are not in the tables (smoke runs, partial runs, and full runs replaced by a newer one); their cost is counted here. The topic 13 reference row was paid for in topic 13.
