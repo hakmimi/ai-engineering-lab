@@ -193,3 +193,7 @@ downloads for topic 16?"
 ## Publish (decided at stop 2)
 
 Date: **2027-01-18T10:00:00+02:00** · Publish without asking again: **no** (publish needs the owner's yes)
+
+## Spot-check decision
+
+The author approved use of the published BIRD key and proceeded without marking the spot-check sheet. Record this in the article.

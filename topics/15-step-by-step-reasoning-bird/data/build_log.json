@@ -1,0 +1,13 @@
+{
+  "seed": 2026,
+  "main_questions": 60,
+  "heldout_questions": 60,
+  "examples": 3,
+  "heldout_score_exclusions": [
+    {
+      "qid": 518,
+      "db_id": "card_games",
+      "reason": "Published reference SQL timed out at the scoring limit and in a 90-second probe. The question was retained in all prompts."
+    }
+  ]
+}
