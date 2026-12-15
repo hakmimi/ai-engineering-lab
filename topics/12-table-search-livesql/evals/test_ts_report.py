@@ -84,3 +84,10 @@ def test_charts_written(tmp_path):
     r12, r06, ceil, keys, next3 = _world(tmp_path)
     paths = build_charts(r12, r06, ceil, tmp_path / "charts", keys=keys, next3=next3)
     assert sorted(p.name for p in paths) == ["all-found-by-level.svg", "ceiling-by-list-size.svg"]
+
+
+def test_results_show_seconds(tmp_path):
+    r12, r06, ceil, keys, next3 = _world(tmp_path)
+    text = build_results(r12, r06, ceil, keys=keys, next3=next3)
+    assert "| $ / question | s / question | LLM s |" in text
+    assert "| 6 · search 30, LLM picks 7 | 170 | 100% |" in text and "| $0.00100 | 1.00 | 0.90 |" in text

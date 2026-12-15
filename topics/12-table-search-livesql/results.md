@@ -8,15 +8,15 @@ Noise: one question is 0.6 points (main) / 0.6 points (held-out).
 
 ## Main set: 173 questions
 
-| Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question |
-|---|---|---|---|---|---|---|---|---|---|
-| 3 · topic 06 (search 20, LLM picks 7) | 173 | 52% | 68% | 53% | 0% | 0.0 | 0.0 | 3 | $0.00162 |
-| 6 · search 30, LLM picks 7 | not run | | | | | | | | |
-| 7 · hybrid 20, LLM picks 7 | not run | | | | | | | | |
-| 8 · hybrid 30, LLM picks 7 | not run | | | | | | | | |
-| 5 · Pinterest summaries (topic 06) | 173 | 57% | 73% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 |
-| 5c · 5 + 3 from search | 173 | 59% | 75% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 |
-| 5j · 5 + 3 joined (topic 06) | 173 | 68% | 81% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 |
+| Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question | s / question | LLM s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 · topic 06 (search 20, LLM picks 7) | 173 | 52% | 68% | 53% | 0% | 0.0 | 0.0 | 3 | $0.00162 | 9.98 | 9.82 |
+| 6 · search 30, LLM picks 7 | not run | | | | | | | | | | |
+| 7 · hybrid 20, LLM picks 7 | not run | | | | | | | | | | |
+| 8 · hybrid 30, LLM picks 7 | not run | | | | | | | | | | |
+| 5 · Pinterest summaries (topic 06) | 173 | 57% | 73% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 | 9.73 | 9.54 |
+| 5c · 5 + 3 from search | 173 | 59% | 75% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 | 9.73 | 9.54 |
+| 5j · 5 + 3 joined (topic 06) | 173 | 68% | 81% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 | 9.73 | 9.54 |
 
 Free search ceilings (every needed table in the top N; no LLM):
 
@@ -37,15 +37,15 @@ All found, by how many tables the question needs:
 
 ## Held-out set: 159 questions
 
-| Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question |
-|---|---|---|---|---|---|---|---|---|---|
-| 3 · topic 06 (search 20, LLM picks 7) | 159 | 55% | 80% | 55% | 1% | 1.3 | 0.0 | 3 | $0.00149 |
-| 6 · search 30, LLM picks 7 | not run | | | | | | | | |
-| 7 · hybrid 20, LLM picks 7 | not run | | | | | | | | |
-| 8 · hybrid 30, LLM picks 7 | not run | | | | | | | | |
-| 5 · Pinterest summaries (topic 06) | 159 | 61% | 82% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 |
-| 5c · 5 + 3 from search | 159 | 64% | 83% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 |
-| 5j · 5 + 3 joined (topic 06) | 159 | 78% | 91% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 |
+| Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question | s / question | LLM s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 · topic 06 (search 20, LLM picks 7) | 159 | 55% | 80% | 55% | 1% | 1.3 | 0.0 | 3 | $0.00149 | 10.48 | 10.28 |
+| 6 · search 30, LLM picks 7 | not run | | | | | | | | | | |
+| 7 · hybrid 20, LLM picks 7 | not run | | | | | | | | | | |
+| 8 · hybrid 30, LLM picks 7 | not run | | | | | | | | | | |
+| 5 · Pinterest summaries (topic 06) | 159 | 61% | 82% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 | 10.46 | 10.29 |
+| 5c · 5 + 3 from search | 159 | 64% | 83% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 | 10.46 | 10.29 |
+| 5j · 5 + 3 joined (topic 06) | 159 | 78% | 91% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 | 10.46 | 10.29 |
 
 Free search ceilings (every needed table in the top N; no LLM):
 

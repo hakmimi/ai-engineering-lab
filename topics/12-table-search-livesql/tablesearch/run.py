@@ -3,7 +3,7 @@ r"""Run one paid level over one set and save a run file (topic 06's shape, so it
 From the repo root (PowerShell):
     $env:PYTHONPATH = ".;topics/06-text-to-sql-table-retrieval;topics/12-table-search-livesql"
     .venv\Scripts\python -m tablesearch.run --level 6 --set main --dry-run
-    .venv\Scripts\python -m tablesearch.run --level 6 --set main --limit 5 --repeats 1 --yes     # smoke run
+    .venv\Scripts\python -m tablesearch.run --level 6 --set main --limit 5 --repeats 3 --yes     # smoke run (3 repeats: the cache is measured too)
     .venv\Scripts\python -m tablesearch.run --level 6 --set main --yes                           # 3 repeats
 """
 
@@ -49,17 +49,18 @@ SMOKE_MARGIN = 1.5  # as topic 09: the smoke run's cost per question and repeat,
 
 
 def measured_estimate(level: str, n_items: int, repeats: int, runs_dir: Path) -> float | None:
-    """From the newest smoke run (limit set) of this level: cost per question and repeat x n x repeats x margin.
+    """From the newest complete smoke run (limit set, not partial) of this level: cost per answered question and
+    repeat (API failures cost nothing, so they are left out) x n x repeats x margin.
     Run the smoke run with --repeats 3, so the provider's prompt cache on repeats 2-3 is in the measurement."""
     best = None
     for path in runs_dir.rglob(f"level-{level}-*.json") if runs_dir.exists() else []:
         r = json.loads(path.read_text(encoding="utf-8"))
-        if r.get("limit") is not None and (best is None or path.name > best[0]):
+        if r.get("limit") is not None and not r.get("partial") and (best is None or path.name > best[0]):
             best = (path.name, r)
     if best is None:
         return None
-    r = best[1]
-    return r["cost_usd"] / (r["n"] * max(1, len(r["repeats"]))) * n_items * repeats * SMOKE_MARGIN
+    answered = sum(a["status"] != "failed" for rep in best[1]["repeats"] for a in rep["answers"].values())
+    return best[1]["cost_usd"] / answered * n_items * repeats * SMOKE_MARGIN if answered else None
 
 
 def _failed(error: str) -> dict:

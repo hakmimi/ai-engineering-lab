@@ -64,16 +64,18 @@ def build_results(runs_dir: Path, runs06_dir: Path, ceilings_by_set: dict, keys=
         key = keys[set_name]
         runs = level_runs(runs_dir, runs06_dir, set_name, next3, links)
         lines += [f"## {title}: {len(key)} questions", "",
-                  "| Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question |",
-                  "|---|---|---|---|---|---|---|---|---|---|"]
+                  "| Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question | s / question | LLM s |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for lv, name in NAMES.items():
             run = runs[lv]
             if run is None:
-                lines.append(f"| {name} | not run | | | | | | | | |")
+                lines.append(f"| {name} | not run | | | | | | | | | | |")
                 continue
             s = summary(run, key)
+            llm = "—" if s["llm_seconds"] is None else f"{s['llm_seconds']:.2f}"
             lines.append(f"| {name} | {s['n']:.0f} | {_p(s['all_found'])} | {_p(s['recall'])} | {_p(s['ceiling'])} | "
-                         f"{_p(s['made_up'])} | {s['errors']:.1f} | {s['failed']:.1f} | {s['repeats']} | ${s['usd']:.5f} |")
+                         f"{_p(s['made_up'])} | {s['errors']:.1f} | {s['failed']:.1f} | {s['repeats']} | ${s['usd']:.5f} | "
+                         f"{s['seconds']:.2f} | {llm} |")
         lines += ["", "Free search ceilings (every needed table in the top N; no LLM):", "",
                   "| Search | " + " | ".join(f"Top {n}" for n in SIZES) + " |", "|---|" + "---|" * len(SIZES)]
         for m in METHODS:

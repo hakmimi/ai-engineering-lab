@@ -70,7 +70,7 @@ def test_measured_estimate_from_newest_smoke_run(tmp_path):
     from shared.runs import save_run
     runs = tmp_path / "runs"
     assert run.measured_estimate("6", 173, 3, runs) is None
-    one = {"answers": {}, "cost_usd": {}}
+    one = {"answers": {q: {"status": "ok"} for q in "abcde"}, "cost_usd": {}}
     save_run(runs, "main", "6", {"limit": 5, "n": 5, "cost_usd": 0.03, "repeats": [one] * 3}, stamp="20261215-000001")
     save_run(runs, "main", "6", {"limit": 5, "n": 5, "cost_usd": 0.015, "repeats": [one] * 3}, stamp="20261215-000002")
     save_run(runs, "main", "6", {"limit": None, "n": 173, "cost_usd": 9.0, "repeats": [one] * 3}, stamp="20261215-000003")
@@ -84,3 +84,15 @@ def test_full_run_uses_measured_estimate(setup, monkeypatch, capsys):
     monkeypatch.setattr(run, "measured_estimate", lambda *a, **k: 0.5)
     assert run.main(["--level", "6", "--dry-run", "--runs-dir", str(runs)]) == 0
     assert "$0.500 (measured in the smoke run" in capsys.readouterr().out
+
+
+def test_measured_estimate_skips_partial_and_counts_answered_only(tmp_path):
+    from shared.runs import save_run
+    runs = tmp_path / "runs"
+    ok = {"status": "ok"}
+    rep = {"answers": {"a": ok, "b": ok, "c": ok, "d": ok, "e": {"status": "failed"}}, "cost_usd": {}}
+    save_run(runs, "main", "6", {"limit": 5, "n": 5, "partial": False, "cost_usd": 0.012, "repeats": [rep] * 3},
+             stamp="20261215-000001")
+    save_run(runs, "main", "6", {"limit": 5, "n": 5, "partial": True, "cost_usd": 0.001, "repeats": [rep]},
+             stamp="20261215-000002")
+    assert run.measured_estimate("6", 173, 3, runs) == pytest.approx(0.012 / 12 * 173 * 3 * run.SMOKE_MARGIN)

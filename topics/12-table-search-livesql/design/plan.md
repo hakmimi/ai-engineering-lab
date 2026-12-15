@@ -114,4 +114,4 @@
 
 - Fresh review by an opus subagent before any paid call; fix findings RED → GREEN.
 - 🛑 3: the spot check. The questions and key are topic 06's; the design proposes skipping as in 06 — the author decides.
-- Runs: `--dry-run` each level, a `--limit 5 --repeats 1` smoke run, then full runs on `main`, then `test`.
+- Runs: `--dry-run` each level, a `--limit 5 --repeats 3` smoke run (so the estimate includes the prompt cache), then full runs on `main`, then `test`.
