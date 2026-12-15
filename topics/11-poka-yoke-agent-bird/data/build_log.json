@@ -1,0 +1,27 @@
+{
+ "duplicate_ids_in_raw": [
+  137,
+  138
+ ],
+ "duplicates": "rows repeated in mini_dev_sqlite.json; each id kept once",
+ "seed": 2026,
+ "mix": {
+  "simple": 18,
+  "moderate": 30,
+  "challenging": 12
+ },
+ "held_dbs": [
+  "card_games",
+  "financial",
+  "student_club",
+  "superhero",
+  "toxicology"
+ ],
+ "pool_size": {
+  "moderate": 88,
+  "simple": 38,
+  "challenging": 36
+ },
+ "excluded": "every qid in topic 05's main.json and test.json",
+ "source": "topics/05-evaluator-optimizer-text-to-sql/data/raw/mini_dev_sqlite.json"
+}
