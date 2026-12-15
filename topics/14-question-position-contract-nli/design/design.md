@@ -1,7 +1,7 @@
 # Topic 14: Should the question go before or after the long document? (ContractNLI) — Design
 
 Date: 2026-12-15
-Status: **waiting for the author (stop 2)**
+Status: **approved** (2026-12-15, in chat, stop 2)
 Folder: `topics/14-question-position-contract-nli/` in `hakmimi/ai-engineering-lab`
 Source articles:
 - Anthropic, "Prompting best practices", section "Long context prompting" (no date on the page),
@@ -57,7 +57,8 @@ Pack size, measured on topic 13's code (characters ÷ 4, the system text of leve
 
 The API counts fewer tokens than characters ÷ 4: in topic 13's first runs, a 30-NDA pack was 97,656 by characters ÷ 4
 and 79,165 by the API (about 19% fewer); 1-NDA packs about 16% fewer. So the packs are about **11K–21K real tokens**.
-**Most packs sit below Anthropic's "20k+ tokens" line** (open question 1 below).
+**Most packs sit below Anthropic's "20k+ tokens" line.** Decided at stop 2: keep the 5-NDA packs; this design and the
+README's Limitations say that most packs are below the scope Anthropic gives (20k+ tokens).
 
 **Left out:** nothing new.
 
@@ -72,7 +73,7 @@ The prompt parts are topic 13's, unchanged: the role and label rules (topic 02),
 | **A · question after** | rules + answer format → **pack** → **question** |
 | **B · question before** | rules + answer format → **question** → **pack** |
 
-Where each part sits in the API call is open question 2. Claude's recommendation:
+Where each part sits in the API call (decided at stop 2: **the recommended layout**):
 
 - **Recommended:** both A and B send the rules as `instructions` and the pack and question together as the user input,
   in the two orders. Nothing else differs. Topic 13's level 2 (rules **and pack** in `instructions`, question as input)
@@ -116,8 +117,9 @@ Scoring is topic 13's `contextrot.score`, unchanged.
 
 **What the articles suggest:** Anthropic: after is better, "up to 30 percent". OpenAI: before is better, no number.
 **What topic 13 saw (not a test of this):** to be copied from topic 13's `results.md` once it exists.
-**What I expect** (the author's guesses, written before any run): TODO(owner): guess — label right, held-out, level A
-and level B.
+**What I expect** (written 2026-12-15, before any run): the author asked Claude to write the guesses.
+**Claude's guess (owner delegated)**, label right, held-out: level A ≈ 78%, level B ≈ 77%. Bet: the gap stays inside
+the noise floor (under 2 points), because these packs are short for the effect Anthropic describes.
 
 `results.md` is generated from run files only.
 
@@ -153,8 +155,7 @@ Claude's calls (the author can change them):
 
 **Build must wait (blocker).** This branch was cut from `main` for the design only. The build needs topic 13's
 `contextrot`, its `data/choices.json`, and its change to `shared/llm.py` (`cache_key`), and none of these are on `main`
-yet. Topic 13's paid runs are going on now. The author decides: wait for topic 13 to merge and rebase on `main`
-(Recommended), or rebase this branch on `topic-13-context-rot-contract-nli` now.
+yet. Topic 13's paid runs are going on now. Decided at stop 2: **wait for topic 13 to merge**, then rebase on `main` and build.
 
 ## 8. Goals, non-goals, anti-goals
 
@@ -180,13 +181,19 @@ read, not copied), `qplace/`, `evals/`, `charts/`, `results.md`, `spot-check.md`
 - The heading words around the question in level B ("# The question").
 - Chart layout.
 
-## Open questions for the author (stop 2)
+## Decided at stop 2 (2026-12-15)
 
-1. **Pack size.** The approved 5-NDA packs are about 11K–21K real tokens, mostly under Anthropic's "20k+ tokens". Keep
-   them (approved; the README says so in Limitations), or use topic 13's 15-NDA packs (about 36K–47K real tokens: characters ÷ 4
-   × 0.81): level B then costs $2.28 with no cache, total up to $4.56 with A fresh and no cache, about $2.7 with A cached.
-2. **Layout:** recommended (A and B both fresh, rules in `instructions`, pack + question as input) or cheaper (A reused
-   from topic 13).
-3. **Your guesses** for label right, A and B (written here before any run).
-4. **Publish date:** proposal **2027-01-11T10:00:00+02:00**. Publish without asking again: yes / no?
-5. **When to build:** after topic 13 merges (Recommended), or now from topic 13's branch.
+The author answered "Yes" to: "Do you approve all 3 designs with the recommended choices, the 3 dates, and the 2
+downloads for topic 16?"
+
+1. **Pack size:** keep topic 13's 5-NDA packs. Most are below Anthropic's "20k+ tokens"; said here and in Limitations.
+2. **Layout:** recommended. Run A and B fresh; the rules in `instructions`, the pack and the question as the user input,
+   in the two orders. Topic 13's level 2 is a free third point, copied from its run files, not re-run.
+3. **Guesses:** written by Claude, marked "Claude's guess (owner delegated)" (section 6).
+4. **Publish date:** **2027-01-11T10:00:00+02:00**. Publish without asking again: **no** (not given). **Publish needs
+   the owner's yes.**
+5. **When to build:** after topic 13 merges (rebase on `main` first).
+
+## Publish (decided at stop 2)
+
+Date: **2027-01-11T10:00:00+02:00** · Publish without asking again: **no** (publish needs the owner's yes)
