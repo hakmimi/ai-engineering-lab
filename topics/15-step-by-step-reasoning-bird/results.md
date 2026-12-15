@@ -20,4 +20,6 @@ Same answer compares normalized database rows on questions yielding rows in ever
 | Step by step | 58.2% | 57.6%–59.3% | 74.1% | 52.9% | 47.2% | 50 of 60 | 0 | 0 | 0 | 188.9 | 69.5 | 4.19 | 0.00018 |
 | Three examples | 59.9% | 55.9%–62.7% | 72.2% | 56.3% | 50.0% | 50 of 59 | 1 | 0 | 0 | 169.0 | 62.3 | 3.89 | 0.00017 |
 
-Published reference SQL failed to execute for question 518. Its calls are included in cost and operational counts and excluded from accuracy.
+Published reference SQL failed or timed out for question 518. Its calls are included in cost and operational counts and excluded from accuracy.
+
+Spend: $0.207 over 9 run files, smoke runs included. The largest single run cost $0.040.

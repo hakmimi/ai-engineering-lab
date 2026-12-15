@@ -194,6 +194,7 @@ downloads for topic 16?"
 
 Date: **2027-01-18T10:00:00+02:00** · Publish without asking again: **no** (publish needs the owner's yes)
 
-## Spot-check decision
+## Spot check (stop 3): not done
 
-The author approved use of the published BIRD key and proceeded without marking the spot-check sheet. Record this in the article.
+Stop 3 never happened: the paid runs were made without the author marking `spot-check.md`. The published BIRD key
+(gold SQL) is accepted as is. The README's Limitations say so.

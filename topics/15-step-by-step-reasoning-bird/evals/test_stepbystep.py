@@ -56,3 +56,53 @@ def test_missing_reference_does_not_turn_answer_into_mistake(tmp_path):
     assert result["outcome"] == "unscored"
     assert result["fingerprint"]
     assert rate([result, {"outcome": "right"}]) == 1
+
+
+def test_plain_prompt_has_no_think_line_and_step_adds_exactly_one():  # review: "plain" = topic 05 level 0 minus <thoughts>
+    q = Question(qid=1, db_id="db", question="How many?", evidence="", gold_sql="SELECT 99", difficulty="simple")
+    plain, step = prompt(q, "1", []), prompt(q, "2", [])
+    assert "<thoughts>" not in plain and "think" not in plain.lower()
+    assert step.count("Think step by step") == 1 and "<thoughts>" not in step
+    assert "Put only the final query (one SELECT statement) in <sql></sql>." in plain
+
+
+def test_smoke_run_on_heldout_is_refused(tmp_path):
+    import pytest
+    from stepbystep.run import main
+
+    with pytest.raises(SystemExit):
+        main(["--raw", str(tmp_path), "--level", "1", "--set", "heldout", "--limit", "5", "--dry-run"])
+
+
+def test_heldout_and_examples_share_no_question_text_with_earlier_sets():  # by text, not only by id
+    import json
+    from pathlib import Path
+
+    from pokayoke.data import load_set
+    from sqlloop import data
+    from stepbystep.run import TOPIC
+
+    norm = lambda s: " ".join(s.lower().split())
+    earlier = {norm(q.question) for q in data.load_set("main") + data.load_set("test") + load_set("new")}
+    heldout = json.loads((TOPIC / "data" / "heldout.json").read_text(encoding="utf-8"))
+    assert len(heldout) == 60 and earlier.isdisjoint(norm(q["question"]) for q in heldout)
+    raw = Path(__file__).resolve().parents[4] / "ai-engineering-lab" / "topics" / (
+        "05-evaluator-optimizer-text-to-sql/data/raw/mini_dev_sqlite.json")
+    if raw.exists():
+        rows = {r["question_id"]: r for r in json.loads(raw.read_text(encoding="utf-8"))}
+        examples = json.loads((TOPIC / "data" / "examples.json").read_text(encoding="utf-8"))
+        texts = {norm(rows[i]["question"]) for i in examples}
+        assert earlier.isdisjoint(texts) and texts.isdisjoint(norm(q["question"]) for q in heldout)
+
+
+def test_spend_line_counts_every_run_file_smoke_runs_included(tmp_path):
+    import json
+
+    from stepbystep.report import spend_line
+
+    for folder, name, cost, limit in (("main", "level-1-a.json", 0.002, 5), ("main", "level-1-b.json", 0.04, None),
+                                      ("heldout", "level-2-c.json", 0.03, None)):
+        (tmp_path / folder).mkdir(exist_ok=True)
+        (tmp_path / folder / name).write_text(json.dumps({"cost_usd": cost, "limit": limit}), encoding="utf-8")
+    line = spend_line(tmp_path)
+    assert "$0.072" in line and "3 run files" in line and "$0.040" in line
