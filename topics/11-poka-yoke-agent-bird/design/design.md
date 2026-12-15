@@ -1,7 +1,7 @@
 # Topic 11: If the agent won't check its work, can the tools make it? (BIRD Mini-Dev) — Design
 
 Date: 2026-12-15
-Status: **waiting for the author** (stop 2)
+Status: **approved** (2026-12-15, in chat)
 Folder: `topics/11-poka-yoke-agent-bird/` in `hakmimi/ai-engineering-lab`
 Source article: Anthropic (Erik S. and Barry Zhang), "Building effective agents", Dec 19, 2024, Appendix 2 "Prompt engineering your tools"
 https://www.anthropic.com/engineering/building-effective-agents
@@ -89,8 +89,9 @@ Per level and set, **3 repeats**.
 better. No numbers.
 **What topic 09 suggests:** a what-if rerun said fixing the table names alone would take the agent from 45% to 61% on
 the old held-out set.
-**What I expect** (the author's guesses, written before any run): _to fill in at stop 2_ — right % for 5, 5n, 5g, 5ng
-on the new held-out set, and whether 5ng catches level 0.
+**What I expect** (the author's guesses, written before any run): the author gave no guess (2026-12-15). **Claude's guesses**,
+written 2026-12-15 before any run, new held-out set, right: level 5 ≈ 45%, 5n ≈ 55%, 5g ≈ 55%, 5ng ≈ 58%, level 0 ≈ 60%.
+Bet: the tools close most of the gap, not all of it.
 
 `results.md` is generated from run files only.
 
@@ -133,4 +134,4 @@ Wording of the observation shown when `answer` is rejected (main set only), char
 
 ## Publish (decided at stop 2)
 
-Date: _to fill in_ · Publish without asking again: _to fill in_
+Date: **2026-12-21T10:00:00+02:00** · Publish without asking again: **no** (not given; ask before publishing)
