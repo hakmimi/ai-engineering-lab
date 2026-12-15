@@ -105,7 +105,7 @@ Claude's calls (the author can change them):
 - **Budget:** 06 measured about $0.0015 per question for 20 described cards on the first repeat (later repeats hit the
   cache). Three levels, 30 cards for two of them: estimate **about $2–3**, checked by `--dry-run` and a 5-question smoke
   run. Per command `--budget` $1; topic ceiling **$5**.
-- **Author decision 2026-12-15 at stop 3:** no spot check (the key is topic 06's, already spot-checked there). Only
+- **Author decision 2026-12-15 at stop 3:** no spot check (the key is topic 06's; correction 2026-12-15: topic 06 was not spot-checked either, see its README). Only
   level 6 is run (main and held-out); 5c is free. Levels 7 and 8 are **not run** (~$2.0 saved): the free search
   ceilings already show level 7 cannot beat topic 06's level 3 on held-out and level 8 can at most tie. `results.md`
   shows them as "not run"; no numbers are estimated for them.
