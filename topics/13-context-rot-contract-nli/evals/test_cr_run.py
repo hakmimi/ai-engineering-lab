@@ -11,22 +11,23 @@ from cr_helpers import contracts, key_for, statements
 from shared.llm import CallRecord
 
 CS = contracts(30)
-CH = choose(CS, 2026)
+CH = choose(CS, 2026, "main")
 
 
 class FakeLLM:
     def __init__(self, reply="<answer><label>entailment</label><evidence>{code}:2</evidence></answer>", fail=False,
                  usd_tokens=1000):
         self.reply, self.fail, self.tokens = reply, fail, usd_tokens
-        self.calls, self.active, self.lock, self.overlap = [], {}, threading.Lock(), False
+        self.calls, self.active, self.lock, self.overlap, self.keys = [], {}, threading.Lock(), False, []
 
-    def __call__(self, prompt, *, cached_system="", model=None, label="", tracker=None, max_tokens=None, **kw):
+    def __call__(self, prompt, *, cached_system="", model=None, label="", tracker=None, max_tokens=None, cache_key=None, **kw):
         code = re.match(r"Contract (C\d+):", prompt).group(1)
         pack = (cached_system[-200:], code)
         with self.lock:
             self.overlap |= self.active.get(pack, 0) > 0
             self.active[pack] = self.active.get(pack, 0) + 1
             self.calls.append((pack, prompt))
+            self.keys.append((pack, cache_key))
         time.sleep(0.002)
         with self.lock:
             self.active[pack] -= 1
@@ -81,7 +82,8 @@ def test_run_saves_scored_run(setup):
     s = f["repeats"][0]["scores"]
     assert s["label_right"] == 0.5 and s["evidence_found"] == 1.0 and s["wrong_contract"] == 0.0
     r = next(iter(f["repeats"][0]["results"].values()))
-    assert r["cached_tokens"] == 9000 and r["input_tokens"] == 10000  # all input read, cached included and f["consistency"] == 1.0
+    assert r["cached_tokens"] == 9000 and r["input_tokens"] == 10000 and f["consistency"] == 1.0
+    assert r["text"].startswith("<answer>") and r["output_tokens"] == 100 and r["dropped"] == 0
 
 
 def test_api_error_kept_apart(setup):
@@ -126,3 +128,14 @@ def test_measured_estimate_from_complete_smoke(tmp_path):
              stamp="20261215-000002")
     assert run.measured_estimate("4", 68, 3, runs) == pytest.approx(0.12 / 12 * 68 * 3 * run.SMOKE_MARGIN)
     assert run.measured_estimate("4s", 68, 3, runs) is None
+
+
+def test_one_cache_key_per_pack(setup):
+    runs, mp = setup
+    llm = FakeLLM()
+    mp.setattr(run, "llm_call", llm)
+    assert run.main(["--level", "2", "--yes", "--repeats", "1", "--runs-dir", str(runs)]) == 0
+    keys = {}
+    for pack, key in llm.keys:
+        keys.setdefault(pack, set()).add(key)
+    assert all(len(v) == 1 and None not in v for v in keys.values()) and len({k for v in keys.values() for k in v}) == 4

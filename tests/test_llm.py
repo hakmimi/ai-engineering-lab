@@ -96,6 +96,14 @@ def test_openai_model_uses_responses_api_and_counts_cached_tokens():
     assert (r.input_tokens, r.cache_read_tokens, r.cache_write_tokens, r.output_tokens) == (200, 800, 0, 50)
 
 
+def test_openai_cache_key_is_sent_only_when_given():
+    fake = FakeOpenAI(text="ok")
+    llm_call("hello", model="gpt-6-luna", client=fake)
+    assert "prompt_cache_key" not in fake.last_kwargs
+    llm_call("hello", model="gpt-6-luna", client=fake, cache_key="t13-main-4-152")
+    assert fake.last_kwargs["prompt_cache_key"] == "t13-main-4-152"
+
+
 def test_openai_prices_present_for_default_models():
     assert {"gpt-6-luna", "gpt-6.1-sol"} <= set(PRICES)
 

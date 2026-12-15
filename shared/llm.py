@@ -122,16 +122,18 @@ def llm_call(
     tracker: Tracker | None = None,
     max_tokens: int = 16000,
     client=None,
+    cache_key: str | None = None,
 ) -> str:
     """Send one user prompt and return the text of the answer.
 
     cached_system: fixed text (policies, instructions) sent first and marked for prompt caching.
     system: extra system text that is not cached.
+    cache_key: OpenAI only, optional prompt_cache_key: requests sharing a long prefix go to the same cache.
     """
     model = model or default_model()
     client = client or _default_client(model)
     if not is_anthropic(model):
-        return _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client)
+        return _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client, cache_key)
 
     kwargs = {"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}
     blocks = []
@@ -162,12 +164,14 @@ def llm_call(
     return "".join(b.text for b in response.content if b.type == "text")
 
 
-def _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client) -> str:
+def _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client, cache_key=None) -> str:
     """OpenAI Responses API. Caching is automatic for a repeated prefix, so fixed text goes first."""
     instructions = "\n\n".join(t for t in (cached_system, system) if t)
     kwargs = {"model": model, "input": prompt, "max_output_tokens": max_tokens}
     if instructions:
         kwargs["instructions"] = instructions
+    if cache_key:
+        kwargs["prompt_cache_key"] = cache_key
 
     start = time.perf_counter()
     response = client.responses.create(**kwargs)

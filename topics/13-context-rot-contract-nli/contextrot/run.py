@@ -70,7 +70,7 @@ class Ledger:
             self.total += usd
 
 
-def _ask_pack(pack, doc: str, statements, model: str, ledger: Ledger) -> dict:
+def _ask_pack(pack, doc: str, statements, model: str, ledger: Ledger, cache_key: str = "") -> dict:
     system, out = system_text(pack), {}
     for s in statements:  # one after another: the pack is a shared cacheable prefix
         if not ledger.can_start():
@@ -78,13 +78,15 @@ def _ask_pack(pack, doc: str, statements, model: str, ledger: Ledger) -> dict:
         tracker, start = Tracker(), time.perf_counter()
         try:
             text = llm_call(question_text(pack, s), cached_system=system, model=model, tracker=tracker,
-                            label=f"l{pack.level}:{pack.target_code}:{s.sid}", max_tokens=ANSWER_TOKENS)
+                            label=f"l{pack.level}:{pack.target_code}:{s.sid}", max_tokens=ANSWER_TOKENS,
+                            cache_key=cache_key or None)
             ans, error = read_answer(text, pack), ""
         except Exception as exc:  # the SDK already retried: an outage, not a model mistake
-            ans, error = {"label": "", "cites": []}, f"{type(exc).__name__}: {exc}"[:300]
+            text, ans, error = "", {"label": "", "cites": [], "dropped": 0}, f"{type(exc).__name__}: {exc}"[:300]
         cost = sum(cost_usd(r) for r in tracker.records)
         ledger.add(cost)
-        out[f"{doc}:{s.sid}"] = {**ans, "target": pack.target_code, "error": error, "cost_usd": cost,
+        out[f"{doc}:{s.sid}"] = {**ans, "text": text, "target": pack.target_code, "error": error, "cost_usd": cost,
+                                 "output_tokens": sum(r.output_tokens for r in tracker.records),
                                  "seconds": time.perf_counter() - start,
                                  "input_tokens": sum(r.input_tokens + r.cache_read_tokens for r in tracker.records),
                                  "cached_tokens": sum(r.cache_read_tokens for r in tracker.records)}
@@ -148,14 +150,16 @@ def main(argv: list[str] | None = None) -> int:
     for i in range(repeats):
         if a.level == "0":
             label = majority_label(load_answer_key("main"))
-            results = {q: {"label": label, "cites": [], "target": "C01", "error": "", "cost_usd": 0.0, "seconds": 0.0,
-                           "input_tokens": 0, "cached_tokens": 0} for q in key}
+            results = {q: {"label": label, "cites": [], "dropped": 0, "text": "", "target": "C01", "error": "",
+                           "cost_usd": 0.0, "seconds": 0.0, "input_tokens": 0, "output_tokens": 0, "cached_tokens": 0}
+                       for q in key}
         else:
             if not ledger.can_start():
                 partial = True
                 break
             with ThreadPoolExecutor(max_workers=a.workers) as pool:
-                parts = list(pool.map(lambda pt: _ask_pack(pt[0], pt[1], statements, model, ledger), zip(packs, targets)))
+                parts = list(pool.map(lambda pt: _ask_pack(pt[0], pt[1], statements, model, ledger,
+                                                           f"t13-{a.set}-{a.level}-{pt[1]}"), zip(packs, targets)))
             results = {q: r for part in parts for q, r in part.items()}
         s = score_repeat(results, {q: key[q] for q in results}, {q: r["target"] for q, r in results.items()})
         reps.append({"results": results, "scores": s})

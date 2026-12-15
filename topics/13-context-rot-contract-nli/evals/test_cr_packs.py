@@ -14,8 +14,8 @@ def test_levels_and_sizes():
 
 
 def test_choose_is_seeded_and_nested():
-    ch = choose(CS, 2026)
-    assert len(set(ch["targets"])) == 4 and ch == choose(list(reversed(CS)), 2026)
+    ch = choose(CS, 2026, "main")
+    assert len(set(ch["targets"])) == 4 and ch == choose(list(reversed(CS)), 2026, "main")
     for t in ch["targets"]:
         assert sorted(ch["fillers"][t]) == sorted(c.doc_id for c in CS if c.doc_id != t)
         p = ch["place"][t]
@@ -23,7 +23,7 @@ def test_choose_is_seeded_and_nested():
 
 
 def _pack(level, t_index=0):
-    ch = choose(CS, 2026)
+    ch = choose(CS, 2026, "main")
     t = ch["targets"][t_index]
     return build(level, t, BY_ID, ch, "main"), t, ch
 
@@ -70,3 +70,13 @@ def test_same_choice_file_for_level_and_twin():
     a, _, _ = _pack("4")
     b, _, _ = _pack("4s")
     assert a.target_code == b.target_code
+
+
+def test_same_relative_depth_at_every_size_and_per_set_draw():
+    ch = choose(CS, 2026, "main")
+    for t in ch["targets"]:
+        d = ch["depth"][t]
+        assert 0 <= d <= 1 and all(ch["place"][t][k] == round(d * (SIZE[k] - 1)) for k in ("1", "2", "3", "4"))
+    other = choose(CS, 2026, "test")
+    assert other["targets"] == ch["targets"]  # the same ids here (fake data); targets come from the seed alone
+    assert [other["depth"][t] for t in other["targets"]] != [ch["depth"][t] for t in ch["targets"]]

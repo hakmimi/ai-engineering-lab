@@ -21,16 +21,18 @@ SEED = 2026
 TARGETS = 4
 
 
-def choose(contracts: list[Contract], seed: int = SEED) -> dict:
-    """4 targets; per target one random order of the other NDAs (packs take a prefix) and its place per size."""
+def choose(contracts: list[Contract], seed: int, set_name: str) -> dict:
+    """4 targets; per target one random order of the other NDAs (packs take a prefix), and one relative depth
+    (0 = first, 1 = last), drawn per set, so the asked NDA sits at the same depth at every pack size: place and size
+    are not mixed up."""
     ids = sorted(c.doc_id for c in contracts)
     rng = random.Random(seed)
     targets = rng.sample(ids, TARGETS)
-    fillers, place = {}, {}
-    for t in targets:
-        fillers[t] = rng.sample([i for i in ids if i != t], len(ids) - 1)
-        place[t] = {"1": 0, **{k: rng.randrange(SIZE[k]) for k in ("2", "3", "4")}}
-    return {"seed": seed, "targets": targets, "fillers": fillers, "place": place}
+    fillers = {t: rng.sample([i for i in ids if i != t], len(ids) - 1) for t in targets}
+    deep = random.Random(f"{seed}:{set_name}:depth")
+    depth = {t: round(deep.random(), 4) for t in targets}
+    place = {t: {k: round(depth[t] * (SIZE[k] - 1)) for k in SIZE} for t in targets}
+    return {"seed": seed, "targets": targets, "fillers": fillers, "depth": depth, "place": place}
 
 
 def load_choices(set_name: str) -> dict:
@@ -69,7 +71,7 @@ def build(level: str, target: str, by_id: dict[str, Contract], choice: dict, set
 
 
 def main() -> int:
-    out = {s: choose(load_contracts(s)) for s in SETS}
+    out = {s: choose(load_contracts(s), SEED, s) for s in SETS}
     (DATA_DIR / "choices.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print("Wrote choices.json: " + ", ".join(f"{s} targets {out[s]['targets']}" for s in SETS))
     return 0
