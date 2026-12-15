@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question before or after the documents?</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #dde1e8;
+    --ai: #4f46e5; --route: #b45309; --code: #0f766e; --score: #15803d; --agent: #be123c;
+    --sans: "Segoe UI", system-ui, sans-serif; --mono: Consolas, ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6e9ef; --muted: #9aa4b5; --line: #2c3442;
+    --ai: #a5a1ff; --route: #f4b267; --code: #5fd3c4; --score: #6ee7a0; --agent: #fb7f9b; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #12161d; --surface: #1a2029; --fg: #e6e9ef; --muted: #9aa4b5; --line: #2c3442;
+    --ai: #a5a1ff; --route: #f4b267; --code: #5fd3c4; --score: #6ee7a0; --agent: #fb7f9b; color-scheme: dark; }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); margin: 0; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .row { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+  .tag { font: 700 18px var(--mono); color: var(--c); display: flex; align-items: center; justify-content: center;
+         background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--surface);
+          border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; }
+  .flow b { margin-right: 8px; min-width: 170px; }
+  .part { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .step { font-size: 14px; border: 1px solid var(--line); border-top: 3px solid var(--s); border-radius: 6px; padding: 3px 8px; }
+  .arrow { color: var(--muted); }
+  .ai { --s: var(--ai); } .rt { --s: var(--route); } .cd { --s: var(--code); } .ag { --s: var(--agent); }
+  .end { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 8px; padding: 10px 12px; }
+  .box b { display: block; color: var(--c); }
+  .box span { font-size: 14px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--s); margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 760px) { .end { grid-template-columns: 1fr; } .flow b { min-width: 0; width: 100%; } }
+  .chg { font-size: 12px; font-weight: 700; color: var(--score); margin-left: 4px; }
+  .src { --s: var(--route); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Question before or after the documents?</h1>
+  <p class="sub">One ContractNLI question about one NDA ("Contract C07: …"), in a pack of 5 NDAs (topic 13's level-2 packs, about 11K–21K tokens). Same model (gpt-6-luna), same rules, same pack text; only where the question sits changes.</p>
+  <div class="legend"><span class="ai"><i></i>AI call</span><span class="cd"><i></i>code</span><span class="src"><i></i>the pack</span><span class="ag"><i></i>the question</span></div>
+
+  <div class="row" style="--c: var(--muted)"><div class="tag">0</div><div class="flow"><b>No model</b>
+    <span class="step cd">always the most common label</span></div></div>
+  <div class="row" style="--c: var(--ai)"><div class="tag">A</div><div class="flow"><b>Question after</b>
+    <span class="part">instructions:</span><span class="step cd">rules + answer format</span>
+    <span class="part">input:</span><span class="step src">5 NDAs</span><span class="arrow">→</span><span class="step ag">question</span>
+    <span class="arrow">→</span><span class="step ai">label + evidence</span></div></div>
+  <div class="row" style="--c: var(--ai)"><div class="tag">B</div><div class="flow"><b>Question before</b>
+    <span class="part">instructions:</span><span class="step cd">rules + answer format</span>
+    <span class="part">input:</span><span class="step ag">question<span class="chg">moved</span></span><span class="arrow">→</span><span class="step src">5 NDAs</span>
+    <span class="arrow">→</span><span class="step ai">label + evidence</span></div></div>
+  <div class="row" style="--c: var(--muted)"><div class="tag">ref</div><div class="flow"><b>Topic 13, level 2</b>
+    <span class="part">instructions:</span><span class="step cd">rules + answer format</span><span class="arrow">→</span><span class="step src">5 NDAs</span>
+    <span class="part">input:</span><span class="step ag">question</span>
+    <span class="arrow">→</span><span class="step ai">label + evidence</span><span class="part">(copied from topic 13's runs, not re-run)</span></div></div>
+
+  <div class="end">
+    <div class="box" style="--c: var(--score)"><b>Label right?</b><span>against the lawyers' label (ContractNLI)</span></div>
+    <div class="box" style="--c: var(--score)"><b>Evidence, and from where?</b><span>a lawyers' evidence span found? any span cited from another NDA in the pack?</span></div>
+    <div class="box" style="--c: var(--score)"><b>Two sets</b><span>main and held-out: 4 NDAs × 17 statements = 68 questions each, 3 repeats</span></div>
+  </div>
+</div>
+</body>
+</html>
