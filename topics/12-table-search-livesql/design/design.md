@@ -1,7 +1,7 @@
 # Topic 12: The right table never reached the LLM. Can better search fix it? (LiveSQLBench-Large) — Design
 
 Date: 2026-12-15
-Status: **waiting for the author** (stop 2)
+Status: **approved** (2026-12-15, in chat)
 Folder: `topics/12-table-search-livesql/` in `hakmimi/ai-engineering-lab`
 Source articles:
 - LinkedIn Engineering (Albert Chen et al.), "Practical text-to-SQL for data analytics", Dec 9, 2024,
@@ -84,8 +84,9 @@ Free levels once; paid levels **3 repeats**.
 | $, seconds | Per question |
 
 **What topic 06 found** (held-out, all found): level 3 55%, ceiling 55%; level 5 61%, ceiling 62%; 5j 78%.
-**What I expect** (the author's guesses, written before any run): _to fill in at stop 2_ — all found for levels 6, 7, 8
-on the held-out set, and whether 5c gets close to 5j.
+**What I expect** (the author's guesses, written before any run): the author gave no guess (2026-12-15). **Claude's guesses**,
+written 2026-12-15 before any run, held-out, all found: level 6 ≈ 60%, level 7 ≈ 58%, level 8 ≈ 63%; 5c ≈ 64% against
+5j's 78%. Bet: a bigger list helps more than hybrid search, and the joined tables, not the extra 3, made 5j win.
 
 `results.md` and `charts/*.svg` are generated from run files only.
 
@@ -129,4 +130,4 @@ BM25 tokenisation (reuse 06's), tie-breaking in fusion, chart layout.
 
 ## Publish (decided at stop 2)
 
-Date: _to fill in_ · Publish without asking again: _to fill in_
+Date: **2026-12-28T10:00:00+02:00** · Publish without asking again: **no** (not given; ask before publishing)
