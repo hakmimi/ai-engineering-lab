@@ -11,7 +11,7 @@ Noise: one question is 0.6 points (main) / 0.6 points (held-out).
 | Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question | s / question | LLM s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 3 · topic 06 (search 20, LLM picks 7) | 173 | 52% | 68% | 53% | 0% | 0.0 | 0.0 | 3 | $0.00162 | 9.98 | 9.82 |
-| 6 · search 30, LLM picks 7 | not run | | | | | | | | | | |
+| 6 · search 30, LLM picks 7 | 173 | 60% | 74% | 61% | 1% | 0.3 | 0.0 | 3 | $0.00222 | 11.20 | 11.05 |
 | 7 · hybrid 20, LLM picks 7 | not run | | | | | | | | | | |
 | 8 · hybrid 30, LLM picks 7 | not run | | | | | | | | | | |
 | 5 · Pinterest summaries (topic 06) | 173 | 57% | 73% | 60% | 0% | 0.7 | 0.0 | 3 | $0.00082 | 9.73 | 9.54 |
@@ -31,6 +31,7 @@ All found, by how many tables the question needs:
 | Level | 1 table | 2 tables | 3+ tables |
 |---|---|---|---|
 | 3 · topic 06 (search 20, LLM picks 7) | 74% | 63% | 24% |
+| 6 · search 30, LLM picks 7 | 77% | 78% | 32% |
 | 5 · Pinterest summaries (topic 06) | 76% | 73% | 28% |
 | 5c · 5 + 3 from search | 79% | 76% | 28% |
 | 5j · 5 + 3 joined (topic 06) | 82% | 80% | 46% |
@@ -40,7 +41,7 @@ All found, by how many tables the question needs:
 | Level | n | All found | Recall | Search ceiling (list shown) | Made up | Errors | API failures | Repeats | $ / question | s / question | LLM s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 3 · topic 06 (search 20, LLM picks 7) | 159 | 55% | 80% | 55% | 1% | 1.3 | 0.0 | 3 | $0.00149 | 10.48 | 10.28 |
-| 6 · search 30, LLM picks 7 | not run | | | | | | | | | | |
+| 6 · search 30, LLM picks 7 | 159 | 63% | 84% | 65% | 0% | 1.3 | 0.0 | 3 | $0.00209 | 11.37 | 11.21 |
 | 7 · hybrid 20, LLM picks 7 | not run | | | | | | | | | | |
 | 8 · hybrid 30, LLM picks 7 | not run | | | | | | | | | | |
 | 5 · Pinterest summaries (topic 06) | 159 | 61% | 82% | 62% | 1% | 0.0 | 0.0 | 3 | $0.00085 | 10.46 | 10.29 |
@@ -60,6 +61,7 @@ All found, by how many tables the question needs:
 | Level | 1 table | 2 tables | 3+ tables |
 |---|---|---|---|
 | 3 · topic 06 (search 20, LLM picks 7) | 100% | 74% | 38% |
+| 6 · search 30, LLM picks 7 | 100% | 78% | 51% |
 | 5 · Pinterest summaries (topic 06) | 95% | 75% | 48% |
 | 5c · 5 + 3 from search | 95% | 78% | 52% |
 | 5j · 5 + 3 joined (topic 06) | 95% | 89% | 70% |
