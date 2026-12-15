@@ -33,3 +33,8 @@ Noise: one question is 1.5 points.
 | 4s · 30, shuffled | 68 | 80% | 78% | 0% | 0.0 | 0.0 | 90% | 3 | 80,453 | 98% | $0.00132 | 7.41 |
 
 Noise: one question is 1.5 points.
+
+## Spend
+
+All 23 run files: $2.20; largest single run $0.21 (topic ceiling $5, $1 per run). 7 run files are not in the tables (smoke runs, partial runs, and full runs replaced by a newer one); their cost is counted here.
+
