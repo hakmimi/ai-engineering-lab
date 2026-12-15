@@ -69,7 +69,8 @@ The prompt text for the new tool behaviour is written on the main set only.
   held-out. The new questions are on the same 5 databases (so the trap is still there), but no one has looked at them.
 - **No leaks:** the model sees the question, the hint and the schema. Gold SQL, difficulty and the right database never
   reach a prompt (topic 09's test is reused).
-- **Spot check:** 10 + 10 new held-out questions with their gold SQL and gold rows, for the author to check (stop 3).
+- **Spot check:** 20 main-set questions (the 10 simplest and the 10 most challenging by BIRD's difficulty) with their
+  gold SQL and gold rows, for the author to check (stop 3). Not the new held-out set: nobody looks at it before the runs.
 
 ## 6. What is measured (decided)
 
