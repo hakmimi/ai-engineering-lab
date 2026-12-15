@@ -49,6 +49,7 @@ class CallRecord:
     output_tokens: int
     cache_write_tokens: int
     cache_read_tokens: int
+    reasoning_tokens: int = 0  # OpenAI: part of output_tokens (already billed there); 0 when not reported
 
 
 def cost_usd(r: CallRecord) -> float:
@@ -123,17 +124,23 @@ def llm_call(
     max_tokens: int = 16000,
     client=None,
     cache_key: str | None = None,
+    json_schema: dict | None = None,
 ) -> str:
     """Send one user prompt and return the text of the answer.
 
     cached_system: fixed text (policies, instructions) sent first and marked for prompt caching.
     system: extra system text that is not cached.
     cache_key: OpenAI only, optional prompt_cache_key: requests sharing a long prefix go to the same cache.
+    json_schema: OpenAI only, {"name": ..., "schema": {<JSON Schema>}}; sent as a strict Responses API text format.
+    The answer (a JSON string) is returned as is; the caller parses it. Default off: nothing extra is sent.
     """
     model = model or default_model()
+    if json_schema is not None and is_anthropic(model):
+        raise ValueError("json_schema is supported for OpenAI models only")
     client = client or _default_client(model)
     if not is_anthropic(model):
-        return _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client, cache_key)
+        return _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client,
+                            cache_key=cache_key, json_schema=json_schema)
 
     kwargs = {"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}
     blocks = []
@@ -164,7 +171,8 @@ def llm_call(
     return "".join(b.text for b in response.content if b.type == "text")
 
 
-def _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client, cache_key=None) -> str:
+def _openai_call(prompt, cached_system, system, model, label, tracker, max_tokens, client, cache_key=None,
+                 json_schema=None) -> str:
     """OpenAI Responses API. Caching is automatic for a repeated prefix, so fixed text goes first."""
     instructions = "\n\n".join(t for t in (cached_system, system) if t)
     kwargs = {"model": model, "input": prompt, "max_output_tokens": max_tokens}
@@ -172,6 +180,9 @@ def _openai_call(prompt, cached_system, system, model, label, tracker, max_token
         kwargs["instructions"] = instructions
     if cache_key:
         kwargs["prompt_cache_key"] = cache_key
+    if json_schema is not None:
+        kwargs["text"] = {"format": {"type": "json_schema", "name": json_schema["name"],
+                                     "schema": json_schema["schema"], "strict": True}}
 
     start = time.perf_counter()
     response = client.responses.create(**kwargs)
@@ -181,6 +192,8 @@ def _openai_call(prompt, cached_system, system, model, label, tracker, max_token
         u = response.usage
         details = getattr(u, "input_tokens_details", None)
         cached = (getattr(details, "cached_tokens", 0) or 0) if details else 0
+        out_details = getattr(u, "output_tokens_details", None)
+        reasoning = (getattr(out_details, "reasoning_tokens", 0) or 0) if out_details else 0
         tracker.add(
             CallRecord(
                 label=label,
@@ -190,6 +203,7 @@ def _openai_call(prompt, cached_system, system, model, label, tracker, max_token
                 output_tokens=u.output_tokens or 0,
                 cache_write_tokens=0,
                 cache_read_tokens=cached,
+                reasoning_tokens=reasoning,
             )
         )
     return response.output_text or ""
