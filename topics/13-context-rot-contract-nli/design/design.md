@@ -1,7 +1,7 @@
 # Topic 13: Does an AI read worse when you give it more to read? (ContractNLI) — Design
 
 Date: 2026-12-15
-Status: **waiting for the author** (stop 2)
+Status: **approved** (2026-12-15, in chat)
 Folder: `topics/13-context-rot-contract-nli/` in `hakmimi/ai-engineering-lab`
 Source article: Chroma Technical Report (Kelly Hong, Anton Troynikov, Jeff Huber), "Context Rot: How Increasing Input
 Tokens Impacts LLM Performance", July 14, 2025, https://www.trychroma.com/research/context-rot
@@ -87,8 +87,9 @@ Per level and set, **3 repeats** (level 0 once).
 **What Chroma suggests:** accuracy falls as packs grow; one distractor already hurts; focused beats full; shuffled
 beats coherent.
 **What topic 03 saw (not a test of this):** on a long pack, label right was 67–75%.
-**What I expect** (the author's guesses, written before any run): _to fill in at stop 2_ — label right at 1 and at 30
-NDAs, and whether shuffled beats in-order.
+**What I expect** (the author's guesses, written before any run): the author gave no guess (2026-12-15). **Claude's guesses**,
+written 2026-12-15 before any run, held-out, label right: 1 NDA ≈ 78%, 5 ≈ 75%, 15 ≈ 72%, 30 ≈ 68%; wrong-contract
+citations rise with size. Bet: shuffled vs in-order differs by less than the noise on this task.
 
 `results.md` is generated from run files only.
 
@@ -132,4 +133,4 @@ Answer tag format, how span ids are shown, chart layout.
 
 ## Publish (decided at stop 2)
 
-Date: _to fill in_ · Publish without asking again: _to fill in_
+Date: **2027-01-04T10:00:00+02:00** · Publish without asking again: **no** (not given; ask before publishing)
