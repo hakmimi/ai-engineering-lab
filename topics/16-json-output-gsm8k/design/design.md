@@ -228,3 +228,8 @@ Stop 3 never happened: the paid runs were made without the author marking the sp
 and Last Letter keys are accepted as is. The README's Limitations say so. One known quirk of the Last Letter key: for
 a two-word name it takes one letter per name, where reading each word gives another reasonable answer
 (`build_log.json`, key check); the key is not changed, and the report counts the misses on those rows.
+
+
+## Closeout reference · 16 December 2026
+
+The [retrospective follow-up](../FOLLOW_UP_ANALYSIS.md) examines the original readers and saved outcomes. The preceding design and predictions describe the original experiment.
