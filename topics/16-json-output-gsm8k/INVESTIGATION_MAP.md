@@ -1,38 +1,53 @@
-# How the investigation changed
+# Three ways to investigate the JSON score gap
 
-See the [hypothesis history](HYPOTHESES.md) and [exact evidence and reproduction](FOLLOW_UP_ANALYSIS.md).
+The original experiment used both readers on the **same saved responses**. The branches below show distinct questions about one result. They do not represent the timing of hypothesis formation or analyst work. See the [hypothesis history](HYPOTHESES.md) and [follow-up evidence and reproduction](FOLLOW_UP_ANALYSIS.md).
+
+| Reader · held-out GSM8K | Free text | Instructed JSON | Enforced JSON |
+|---|---:|---:|---:|
+| Strict | 52% | 39% | 36% |
+| Lenient | 93% | 93% | 93% |
 
 ```mermaid
+%%{init: {"flowchart":{"wrappingWidth":280,"nodeSpacing":18,"rankSpacing":24,"padding":10}}}%%
 flowchart TD
-  Q["Does requiring JSON make a model worse at solving problems?"]
-  S["Original experiment: three formats scored 52%, 39%, 36% on held-out GSM8K under strict scoring."]
-  C["Two explanations: the format changes problem-solving (H1), or the reader rejects correct expressions (H2)."]
-  L["Original diagnostic: apply the common lenient reader to the same responses. All three scores round to 93%."]
-  H1["H1 · Unresolved. The gap depends on the reader. Neither reader measures reasoning independently."]
-  H2["H2 · Supported. Inspection found all nine correct age answers rejected by strict scoring and recovered by lenient scoring."]
-  R["Retrospective test: check recovered values, paired outcomes, and shared failures."]
-  H3["H3 · Supported. The lenient reader credits studio costs as earnings and misses a correct equivalent duration."]
-  H3a["H3a · Rejected. The studio response explicitly withholds earnings, so the reader does not always identify the intended answer."]
-  H4["H4 · Partially supported. In 100 paired math questions, 89 pass all nine, six fail all nine, and five vary. Some flips originate in scoring."]
-  H5["H5 · Supported. Four inspected Last Letter keys disagree with the literal instructions. Both readers follow the keys."]
-  F["Revised conclusion: the penalty depends heavily on the reader. Reader agreement can also hide mistakes."]
-  U["Future work · H1 independently assess problem-solving · H3 estimate scorer error rates · H6 test a numeric contract with a real consumer"]
-  Q --> S --> C --> L
-  L --> H1 & H2
-  H1 & H2 --> R
-  R --> H3 & H4 & H5
-  H3 --> H3a
-  H3a & H4 & H5 --> F --> U
-  classDef gray fill:#f1f3f5,color:#182331,stroke:#89929e
-  classDef green fill:#e6f7f3,color:#182331,stroke:#168779
-  classDef red fill:#fcecec,color:#182331,stroke:#C44545
-  classDef amber fill:#fff5d5,color:#182331,stroke:#D39E00
-  classDef blue fill:#eaf3ff,color:#182331,stroke:#397BC4
-  class Q,S,C,L,R,F gray
-  class H2,H3,H5 green
-  class H3a red
-  class H4 amber
-  class H1,U blue
+  accTitle: Three branches of the Topic 16 investigation
+  Q["Does requiring JSON make a model<br/>worse at solving problems?"]
+  E["Same saved responses, two original readers<br/>Strict: 52% · 39% · 36%<br/>Lenient: 93% · 93% · 93%"]
+
+  M["The model<br/>Did problem-solving change?"]
+  S["The scorer<br/>Did the readers understand the answers?"]
+  B["The benchmark<br/>Can we trust the key and agreement?"]
+  M1["H1 · Unresolved<br/>JSON makes the model solve fewer problems.<br/>The gap nearly vanishes with a common reader.<br/>Neither reader independently assesses reasoning."]
+  M2["H4 · Partially supported<br/>Similar averages hide different outcomes.<br/>In 100 questions, 89 pass all nine, six fail all nine,<br/>and five vary. Some flips come from scoring."]
+  S1["H2 · Supported<br/>Strict scoring rejects correct answers.<br/>All nine answers giving 109 years were rejected."]
+  S2["H3a · Rejected · retrospective<br/>The lenient reader always finds the intended answer.<br/>It credits 480 in costs when earnings are withheld.<br/>This supports H3: lenient extraction can fail."]
+  B1["H5 · Supported by examples<br/>Reference keys can make answers look wrong.<br/>Four Last Letter keys give four letters for five inputs."]
+  B2["H3b · Rejected · retrospective<br/>Reader agreement guarantees correctness.<br/>Both reject 1 hour and 35 minutes against 95 minutes.<br/>The key was correct."]
+  X["Shared scorer and benchmark check<br/>Both readers missed the duration conversion. The key was correct."]
+  Y["Model check<br/>The paired overlap describes this panel."]
+  C["The apparent JSON penalty depends heavily on measurement.<br/>An effect on actual problem-solving remains open."]
+  U["Future work: independently assess problem-solving,<br/>estimate scorer errors, and test a numeric contract with a consumer."]
+
+  Q --> E
+  E --> M & S & B
+  M --> M1 --> M2
+  S --> S1 --> S2
+  B --> B1 --> B2
+  S2 & B2 --> X
+  M2 --> Y
+  X & Y --> C
+  C --> U
+
+  classDef neutral fill:#f1f3f5,color:#182331,stroke:#89929e
+  classDef supported fill:#e6f7f3,color:#182331,stroke:#168779
+  classDef rejected fill:#fcecec,color:#182331,stroke:#c44545
+  classDef partial fill:#fff5d5,color:#182331,stroke:#d39e00
+  classDef unresolved fill:#eaf3ff,color:#182331,stroke:#397bc4
+  class Q,E,M,S,B,X,Y,C neutral
+  class S1,B1 supported
+  class S2,B2 rejected
+  class M2 partial
+  class M1,U unresolved
 ```
 
-Gray records research steps. Green means supported by evidence here, red means rejected by a counterexample, amber means partially supported, and blue marks unresolved or future work.
+Gray marks a research step, green means supported by evidence here, red means rejected by a counterexample, amber means partially supported, and blue marks unresolved or future work. The shared check joins the scorer and benchmark branches. The duration example shows a failure of both readers even though its reference key is valid. See the [case-level evidence](FOLLOW_UP_ANALYSIS.md#focused-checks).
